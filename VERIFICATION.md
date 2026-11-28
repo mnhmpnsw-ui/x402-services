@@ -89,3 +89,31 @@ Honesty: this is capital deployment (liquidity -> SP), not realized profit. The 
 external-profit book measures after this (next 24h beats). Bridge census (same hour): blocktrades.us TLS-refuses from BOTH
 sandbox AND GitHub Actions runners; changeangel 525; ChangeNOW/SimpleSwap/StealthEX/Trocador: no STEEM pair — no signup-free
 off-ramp exists for STEEM today (probe receipts: bridge/state/probe-2026-11-28T14-48-27Z.json).
+
+## Roast-Check Re-Verification Round (owner trace 1a222b917f0167c5 · 2026-11-28 ~15:50Z)
+
+Owner ordered a harsh self-audit ("don't trust your own claims, re-examine everything").
+Every prior claim re-measured from zero, no self-trust. Findings:
+
+| Claim | Re-verification (independent, fresh) | Verdict |
+|---|---|---|
+| tranche-1 landed 525.572 STEEM | deep pagination (202 ops) found fill_vesting_withdraw 11:38:54Z | TRUE |
+| sp-sweep 51.164 STEEM→SP txid 73c9dba1… | get_block 111721278 shows exact transfer_to_vesting | TRUE |
+| hands-powerup 385.999 STEEM→SP (11 txids) | get_block sampled 111721860/61/69: exact ops | TRUE |
+| vault opens end-to-end from PAT | secretctl verify re-run live: P OPEN (fp 9139b8f0) → keys.env (5 vars) → owner-file → MAIN_KEY fp=8fc001a6 (law match) → chain-match PASS → 3 seals valid-JSON | TRUE (fresh) |
+| 14/14 steem ACTIVE-MATCH | judge-3chains.mjs fresh run: 14/14 .active LIVE, 229 pairs, 8 hive_* properly skipped | TRUE (fresh) |
+| "fleet's first curation votes ever" | WRONG — earlier manual w=8000 votes found today 01:03-02:00Z (pre-guard, by another lane); corrected to "first votes under the guarded deterministic plan" | CORRECTED |
+| SBD savings interest as income path | sbd_interest_rate measured = 0 (dead chain-side) | DEAD (measured, not assumed) |
+
+### Buyer-independent actions executed this round (chain-evidenced)
+
+- **fleet curation, guarded plan**: 33 votes LIVE from 11 fleet accounts (w=1138, blocks 111722476-111722523,
+  evidence `bridge/state/fleet-curate-2026-11-28T15-29-45Z.json`). Gates: verify-then-sign (posting authority
+  bit-for-bit), VP-guard 75/95, RC-guard 20%, STASIS-checked, posting-only.
+- **recurring lane added**: `Domain grids/fleet-curate.mjs` + `.github/workflows/fleet-curate.yml` (daily 07:41Z),
+  secret FLEET_POSTING_WIFS (11 posting WIFs, sealed-box — same pattern as existing STEEM_POSTING_WIF).
+  First lane beat ran 15:33Z from GitHub runners: 33 MORE guarded votes (w=1600), all success, receipts
+  committed to `Domain grids/state/fleet-curate.jsonl`. **Total: 66 guarded fleet votes today, all with txids.**
+- SP put to work by the fleet: 657.42 SP (~16.6% of headcorner's power) now earns curation daily, recurring.
+- VP mechanics note (measured): consumption per 16% vote ≈ 0.3pp (the /50 law) — the VP-guard equilibrium
+  assumption is conservative in the safe direction; VP stays ≥98% at current beat size.
