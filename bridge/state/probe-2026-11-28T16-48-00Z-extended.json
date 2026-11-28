@@ -1,0 +1,12 @@
+[
+{"at_probe": "changenow-v2-currencies-grep", "verdict": "NO-STEEM", "detail": "full currency list fetched, grep steem/hive/hbd/blurt: only 'buzz Hive AI' unrelated token — 0 real pairs"},
+{"at_probe": "exolix-v2-currencies-grep", "verdict": "NO-STEEM", "detail": "25 currencies total, none steem/hive/hbd/blurt"},
+{"at_probe": "sideshift-v2-coins-grep", "verdict": "NO-STEEM", "detail": "197 coins total, none steem/hive/hbd/blurt"},
+{"at_probe": "fixedfloat-api", "verdict": "API-KEY-REQUIRED", "detail": "v1 currencies 404, v2 requires permission — cannot confirm pair existence, site reachable"},
+{"at_probe": "flyp-me", "verdict": "DEAD", "detail": "api/v1/currencies 404"},
+{"at_probe": "nexchange", "verdict": "DEAD", "detail": "api currency route 404"},
+{"at_probe": "instaswap", "verdict": "DEAD", "detail": "empty response from api/v1/currencies"},
+{"at_probe": "godex", "verdict": "CLOUDFLARE-BLOCKED", "detail": "cannot verify from sandbox — site behind CF challenge"},
+{"at_probe": "swapzone", "verdict": "HTML-ONLY", "detail": "public API not available without key; aggregator of already-checked exchanges"},
+{"at_probe": "trocador-api", "verdict": "API-KEY-REQUIRED", "detail": "public coins endpoint requires key; aggregator of already-checked exchanges"}
+]
