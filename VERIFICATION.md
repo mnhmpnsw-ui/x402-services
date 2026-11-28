@@ -50,3 +50,12 @@ The dashboard (`saos-income-engine` repo) now live-probes these endpoints every 
 (cached 60s), reads the payTo wallets' on-chain balances directly from Solana+Base RPC, and
 tracks the state of the 3 upstream PRs from the GitHub API. Verdict remains: services live,
 settlements $0.00 — the only missing ingredient is buyers (PR reviews + first sale).
+
+## 2026-11-28 14:05Z — fixed-income machine evidence (Steem rail, chain-read)
+- tranche-1: `fill_vesting_withdraw` virtual op @ 2026-11-28T11:38:54Z — 844,709.962198 VESTS -> 525.572 STEEM deposited (headcorner)
+- schedule: 1/4 tranches landed; next 2026-12-05T11:38:54Z; remaining 3 x ~$23.25 = ~$69.75 chain-scheduled
+- machine value measured live: ~$223.93 (headcorner + 10-account fleet, liquid + SP; STEEM $0.04424 Binance, SBD $0.429 via internal fill)
+- realized flow today: 20 grid-funding transfers, 7 internal-market fills (counterparty coin-raffle), 41 votes, 49 curation ops w/ claim txids
+- engine lanes (mnhmpnsw-ui/Domain GH Actions): dex-grid / curate / external-profit-publish all SUCCESS (last 13:46:10Z)
+- dashboard: /api/income/fixed-machine (paginated condenser history, binance price, book fallback) + FixedMachinePanel
+- x402 rails remain $0.00 settled (8 requests, 0 settlements) — no buyers; 3 upstream PRs still open, 0 comments
