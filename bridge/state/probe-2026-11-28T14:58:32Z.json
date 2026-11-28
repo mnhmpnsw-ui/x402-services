@@ -1,0 +1,21 @@
+[
+{"at_probe": "blocktrades-coins", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+,
+{"at_probe": "blocktrades-pairs-steem", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+,
+{"at_probe": "blocktrades-steem-usdc-base", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+,
+{"at_probe": "changeangel", "verdict": "REACHABLE-NO-STEEM", "detail": "error code: 525"}
+,
+{"at_probe": "simpleswap", "verdict": "STEEM-MENTIONED", "detail": "{\"message\":\"Cannot GET /v1/get_pairs?fixed=false&currency_from=steem\",\"error\":\"Not Found\",\"meta\":{},\"statusCode\":404,\"traceId\":\"7fc9f94f9c5e56d94e5b3f5bd76ea00a\"}"}
+,
+{"at_probe": "stealthex", "verdict": "REACHABLE-NO-STEEM", "detail": "404 Not Found"}
+,
+{"at_probe": "trocador", "verdict": "REACHABLE-NO-STEEM", "detail": "{\"error\":\"Invalid API key\"}"}
+,
+{"at_probe": "coingecko-steem-markets", "verdict": "REACHABLE-NO-STEEM", "detail": "{\"error\":\"Incorrect path. Please check https://docs.coingecko.com/\"}"}
+,
+{"at_probe": "coinpaprika-steem", "verdict": "STEEM-MENTIONED", "detail": "{\"id\":\"steem-steem\",\"name\":\"Steem\",\"symbol\":\"STEEM\",\"rank\":455,\"total_supply\":564243869,\"max_supply\":0,\"beta_value\":0.854636,\"first_data_at\":\"2016-04-18T00:00:00Z\",\"last_updated\":\"2026-11-28T14:58:06Z\",\"quotes\":{\"USD\":{\"price\":0.04434699565872361,\"volume_24h\":2296627.3079419574,\"volume_24h_change_24h\":-1.340000033378601,\"market_cap\":25022470,\"market_cap_change_24h\":-0.8299999833106995,\"percent_cha"}
+,
+{"at_probe": "blocktrades-info-steem", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+]
