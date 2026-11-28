@@ -1,8 +1,8 @@
 {
  "schema": "SAOS-FLEET-CURATE-EVIDENCE/1",
  "at": "2026-11-28T15:29:45.587Z",
- "what": "buyer-independent income amplification: all 11 fleet accounts (fresh SP from hands-powerup 385.999 STEEM) executed their first curation votes ever via the deterministic curate.mjs plan (posting-authority only)",
- "why": "SP earns chain-inflation curation only when it votes. Owner order: actions not dependent on a buyer. This converts the 657.42 fleet SP from idle to earning.",
+ "what": "buyer-independent income amplification: all 11 fleet accounts (fresh SP from hands-powerup 385.999 STEEM) executed their first curation votes under the deterministic curate.mjs plan + VP-guard doctrine (posting-authority only). Note: some accounts had earlier manual w=8000 votes today (01:03-02:00Z, pre-guard, by another lane); these 33 are the first under the guarded plan. The recurring lane (Domain workflows/fleet-curate.yml, daily 07:41Z) ran its first beat 15:33Z and added 33 more guarded votes (w=1600, receipts grids/state/fleet-curate.jsonl) — 66 guarded fleet votes total today.",
+ "why": "SP earns chain-inflation curation only when it votes. Owner order: actions not dependent on a buyer. This converts the 657.42 fleet SP from idle to earning, recurring daily via the lane.",
  "gates": [
   "verify-then-sign: derived posting pubkey == live chain authority per account (bit-for-bit, re-checked)",
   "VP-guard linear 75->0 / 95->16 (same as curate-beat)",
