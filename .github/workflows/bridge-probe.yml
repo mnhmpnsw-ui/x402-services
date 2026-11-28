@@ -31,66 +31,37 @@ jobs:
           OUT="bridge/state/probe-${TS}.json"
           echo "[" > "$OUT"
           FIRST=1
-
-          receipt() { # name, verdict, detail
-            local ROW=$(python3 - "$1" "$2" "$3" <<'PYEOF'
-import sys, json
-name, verdict, detail = sys.argv[1], sys.argv[2], sys.argv[3]
-print(json.dumps({"at_probe": name, "verdict": verdict, "detail": detail[:400]}))
-PYEOF
-)
+          receipt() {
+            local ROW
+            ROW=$(python3 -c 'import sys,json; print(json.dumps({"at_probe":sys.argv[1],"verdict":sys.argv[2],"detail":sys.argv[3][:400]}))' "$1" "$2" "$3")
             if [ "$FIRST" = "1" ]; then FIRST=0; else echo "," >> "$OUT"; fi
             echo "$ROW" >> "$OUT"
             echo "PROBE $name => $verdict"
           }
-
-          probe() { # name, url, grep_pattern(optional, case-insensitive)
+          probe() {
             local name="$1" url="$2" pat="$3"
             local body=""
-            body=$(curl -sSL --max-time 25 \
-              -H 'Accept: application/json' \
-              -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36' \
-              "$url" 2>&1 | head -c 60000) || true
-            if [ -z "$body" ]; then
-              receipt "$name" "UNREACHABLE" "empty body"
-              return
-            fi
-            if echo "$body" | grep -qiE 'tlsv1|ssl|certificate|alert'; then
-              receipt "$name" "TLS-REFUSED" "$body"
-              return
+            body=$(curl -sSL --max-time 25 -H 'Accept: application/json' -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36' "$url" 2>&1 | head -c 60000) || true
+            if [ -z "$body" ]; then receipt "$name" "UNREACHABLE" "empty body"; return; fi
+            if echo "$body" | grep -qiE 'tlsv1|ssl_?(connect|handshake|certificate)|alert'; then
+              receipt "$name" "TLS-REFUSED" "$body"; return
             fi
             if [ -n "$pat" ]; then
-              if echo "$body" | grep -qiE "$pat"; then
-                receipt "$name" "STEEM-MENTIONED" "$body"
-              else
-                receipt "$name" "REACHABLE-NO-STEEM" "$body"
-              fi
+              if echo "$body" | grep -qiE "$pat"; then receipt "$name" "STEEM-MENTIONED" "$body"; else receipt "$name" "REACHABLE-NO-STEEM" "$body"; fi
             else
               receipt "$name" "REACHABLE" "$body"
             fi
           }
-
-          # 1. Blocktrades — the canonical STEEM/HIVE/BLURT bridge. v4 coins list.
-          probe "blocktrades-coins" "https://blocktrades.us/api/v4/coins" '"steem"|"STEEM"|steem'
-          # 2. Blocktrades pairs: what can STEEM convert TO at all?
-          probe "blocktrades-pairs-steem" "https://blocktrades.us/api/v4/pairs?inputCode=steem" '"outputCode"|usdt|usdc|hive|btc'
-          # 3. Blocktrades steem->base-usdc direct pair check
+          probe "blocktrades-coins" "https://blocktrades.us/api/v4/coins" 'steem'
+          probe "blocktrades-pairs-steem" "https://blocktrades.us/api/v4/pairs?inputCode=steem" 'usdt|usdc|hive|btc'
           probe "blocktrades-steem-usdc-base" "https://blocktrades.us/api/v4/info?inputAddressType=steem&outputAddressType=eth_usdc" 'trade|amount|min'
-          # 4. Changeangel (STEEM/HIVE/BLURT community exchanger)
           probe "changeangel" "https://api.changeangel.io/api/coins" 'steem|hive|blurt'
-          # 5. SimpleSwap public listing
           probe "simpleswap" "https://simpleswap.io/api/v1/get_pairs?fixed=false&currency_from=steem" 'steem'
-          # 6. StealthEX listing
           probe "stealthex" "https://stealthex.io/api/currencies" 'steem'
-          # 7. Trocador aggregator (multi-exchange)
           probe "trocador" "https://api.trocador.app/v1/coins?api_key=0" 'steem'
-          # 8. CoinGecko — which venues still list STEEM
           probe "coingecko-steem-markets" "https://api.coingecko.com/api/v3/coins/steem/markets?vs_currency=usd" 'market'
-          # 9. Coinpaprika steem tickers (which venues)
           probe "coinpaprika-steem" "https://api.coinpaprika.com/v1/tickers/steem-steem" 'price'
-          # 10. Blocktrades info endpoint for steem
-          probe "blocktrades-info-steem" "https://blocktrades.us/api/v4/info?inputAddressType=steem" 'inputAddressType|outputAddressType'
-
+          probe "blocktrades-info-steem" "https://blocktrades.us/api/v4/info?inputAddressType=steem" 'inputAddressType'
           echo "]" >> "$OUT"
           python3 -c "import json,sys; json.load(open('$OUT'))" && echo "receipts valid JSON"
       - name: Commit evidence (always, even all-DEAD)
