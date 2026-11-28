@@ -59,3 +59,33 @@ settlements $0.00 — the only missing ingredient is buyers (PR reviews + first 
 - engine lanes (mnhmpnsw-ui/Domain GH Actions): dex-grid / curate / external-profit-publish all SUCCESS (last 13:46:10Z)
 - dashboard: /api/income/fixed-machine (paginated condenser history, binance price, book fallback) + FixedMachinePanel
 - x402 rails remain $0.00 settled (8 requests, 0 settlements) — no buyers; 3 upstream PRs still open, 0 comments
+
+## 2026-11-28T15:00Z — hands-powerup: 385.999 STEEM deployed liquid->SP (11 txids, owner order "buyer-independent actions")
+
+Measured state before: army hands (lsa siq woq haran israelnews macrame tov wic wog cashmachine) held 40.05 STEEM liquid each
+earning 0% since 2026-11-05 (army receipts: KEY-STASIS "honest sleep" — runners had no keys). Vault verify PASS on this machine
+(P fp 9139b8f0 -> MAIN_KEY fp 8fc001a6 == headcorner:active law; crown-map opened fp 10dd4c4d; judge 14/14 ACTIVE-MATCH vs live
+chain authorities, derivation self-tested 4/4 against KEYS-MAP documented pubs).
+
+Execution: verify-then-sign per account (derived pubkey re-checked against LIVE active authority right before each signature),
+STASIS gate checked, per-account buffers kept (hands 1.05 / cashmachine 10.05 / hcsoldier6 0.05), 3dp, broadcast_transaction_synchronous.
+
+| account | swept STEEM | txid | block |
+|---|---|---|---|
+| lsa | 39.000 | 1388fc9bf8ec5a83e152 | 111721860 |
+| siq | 39.000 | 42dd69a122054b9ba1f0 | 111721861 |
+| woq | 39.000 | c21d3d09a917965b06a1 | 111721862 |
+| haran | 39.000 | 58128859abd1ecefb94e | 111721863 |
+| israelnews | 39.000 | b1d3ed6a3a532469d0c9 | 111721864 |
+| macrame | 39.000 | 7b4ffe9d8fe170e78822 | 111721865 |
+| tov | 39.000 | 35a58b691fa3469873cf | 111721866 |
+| wic | 39.000 | bd518fcfb1d2cc07a9f9 | 111721867 |
+| wog | 39.000 | 4efcd2b00901fd7a3ff0 | 111721868 |
+| cashmachine | 29.999 | fdad6eaf6d765ab87639 | 111721869 |
+| hcsoldier6 | 5.000 | 2a5268fce209df694b62 | 111721870 |
+
+Read-back on chain after broadcast: vests +~1607 per 1 STEEM on every account, liquid exactly at keep level.
+Honesty: this is capital deployment (liquidity -> SP), not realized profit. The realized yield = curation accrual the
+external-profit book measures after this (next 24h beats). Bridge census (same hour): blocktrades.us TLS-refuses from BOTH
+sandbox AND GitHub Actions runners; changeangel 525; ChangeNOW/SimpleSwap/StealthEX/Trocador: no STEEM pair — no signup-free
+off-ramp exists for STEEM today (probe receipts: bridge/state/probe-2026-11-28T14-48-27Z.json).

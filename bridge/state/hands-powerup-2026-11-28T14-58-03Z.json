@@ -1,0 +1,110 @@
+{
+ "schema": "SAOS-HANDS-POWERUP-EVIDENCE/1",
+ "at": "2026-11-28T14:58:03Z",
+ "what": "buyer-independent income deployment: idle liquid STEEM on 10 army hands + hcsoldier6 -> SP via transfer_to_vesting (self powerup)",
+ "why": "liquid STEEM earned 0% for 3+ weeks (army receipts KEY-STASIS since 2026-11-05); SP earns chain-inflation curation + RC. Owner order: actions not dependent on a buyer.",
+ "gates": [
+  "verify-then-sign: derived active pubkey == live chain authority, re-checked per account before each signature",
+  "STASIS checked (active=false, lifted R30)",
+  "per-account buffers kept: hands 1.05, cashmachine 10.05, hcsoldier6 0.05",
+  "3dp precision, min sweep 1.000 STEEM"
+ ],
+ "executed": [
+  {
+   "account": "lsa",
+   "amountSteem": 39,
+   "txid": "1388fc9bf8ec5a83e152afa1747f8d30397bc334",
+   "block": 111721860,
+   "vestsBefore": "7851.154681 VESTS",
+   "explorer": "https://steemscan.com/transaction/1388fc9bf8ec5a83e152afa1747f8d30397bc334"
+  },
+  {
+   "account": "siq",
+   "amountSteem": 39,
+   "txid": "42dd69a122054b9ba1f0a58c79cfcaa30703aa55",
+   "block": 111721861,
+   "vestsBefore": "7612.537456 VESTS",
+   "explorer": "https://steemscan.com/transaction/42dd69a122054b9ba1f0a58c79cfcaa30703aa55"
+  },
+  {
+   "account": "woq",
+   "amountSteem": 39,
+   "txid": "c21d3d09a917965b06a15707d422b8a18981a77b",
+   "block": 111721862,
+   "vestsBefore": "2663.652219 VESTS",
+   "explorer": "https://steemscan.com/transaction/c21d3d09a917965b06a15707d422b8a18981a77b"
+  },
+  {
+   "account": "haran",
+   "amountSteem": 39,
+   "txid": "58128859abd1ecefb94e833e339a444e570109b0",
+   "block": 111721863,
+   "vestsBefore": "383525.479955 VESTS",
+   "explorer": "https://steemscan.com/transaction/58128859abd1ecefb94e833e339a444e570109b0"
+  },
+  {
+   "account": "israelnews",
+   "amountSteem": 39,
+   "txid": "b1d3ed6a3a532469d0c91c9bbd5a9b22d341644e",
+   "block": 111721864,
+   "vestsBefore": "2287.932195 VESTS",
+   "explorer": "https://steemscan.com/transaction/b1d3ed6a3a532469d0c91c9bbd5a9b22d341644e"
+  },
+  {
+   "account": "macrame",
+   "amountSteem": 39,
+   "txid": "7b4ffe9d8fe170e788229ebb1dd0be73009fcf6d",
+   "block": 111721865,
+   "vestsBefore": "3368.938337 VESTS",
+   "explorer": "https://steemscan.com/transaction/7b4ffe9d8fe170e788229ebb1dd0be73009fcf6d"
+  },
+  {
+   "account": "tov",
+   "amountSteem": 39,
+   "txid": "35a58b691fa3469873cf40d8cf19eb7c57ae70de",
+   "block": 111721866,
+   "vestsBefore": "7635.585644 VESTS",
+   "explorer": "https://steemscan.com/transaction/35a58b691fa3469873cf40d8cf19eb7c57ae70de"
+  },
+  {
+   "account": "wic",
+   "amountSteem": 39,
+   "txid": "bd518fcfb1d2cc07a9f963afa2057c1311f3f08d",
+   "block": 111721867,
+   "vestsBefore": "4245.708389 VESTS",
+   "explorer": "https://steemscan.com/transaction/bd518fcfb1d2cc07a9f963afa2057c1311f3f08d"
+  },
+  {
+   "account": "wog",
+   "amountSteem": 39,
+   "txid": "4efcd2b00901fd7a3ff0174157d3b6405fbaf3cb",
+   "block": 111721868,
+   "vestsBefore": "7613.092051 VESTS",
+   "explorer": "https://steemscan.com/transaction/4efcd2b00901fd7a3ff0174157d3b6405fbaf3cb"
+  },
+  {
+   "account": "cashmachine",
+   "amountSteem": 29.999,
+   "txid": "fdad6eaf6d765ab8763981665bd2ad867fb85f15",
+   "block": 111721869,
+   "vestsBefore": "9319.755181 VESTS",
+   "explorer": "https://steemscan.com/transaction/fdad6eaf6d765ab8763981665bd2ad867fb85f15"
+  },
+  {
+   "account": "hcsoldier6",
+   "amountSteem": 5,
+   "txid": "2a5268fce209df694b6224551e78a2cacfac7a32",
+   "block": 111721870,
+   "vestsBefore": "104.676083 VESTS",
+   "explorer": "https://steemscan.com/transaction/2a5268fce209df694b6224551e78a2cacfac7a32"
+  }
+ ],
+ "summary": {
+  "accountsOk": 11,
+  "accountsFailed": 0,
+  "accountsSkipped": 0,
+  "totalSwept": 385.999
+ },
+ "readback": "measured on-chain after broadcast: all 11 accounts vests increased (~+1607 VESTS per 1 STEEM), liquid exactly at keep level",
+ "signer": "secretctl-opened crown-map (fp 10dd4c4d), vault verify PASS (P fp 9139b8f0, MAIN_KEY fp 8fc001a6 == law)"
+}
