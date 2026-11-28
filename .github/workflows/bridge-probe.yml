@@ -1,0 +1,100 @@
+# bridge-probe.yml — measure which cross-chain bridges still accept STEEM in 2026.
+# Purpose: the off-ramp gate. Owner order: "income not dependent on a buyer".
+# A bridge is automated infrastructure, not a buyer: send STEEM to a deposit address,
+# receive USDC on Base at the anchor wallet. Zero signup, zero CEX account.
+# Every probe is fail-honest: each candidate gets its own receipt line, DEAD or ALIVE,
+# so a single TLS refusal (sandbox-measured for blocktrades.us) can never zero the lane.
+name: bridge-probe
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: bridge-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe all candidate bridges for STEEM support
+        shell: bash
+        run: |
+          mkdir -p bridge/state
+          TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          OUT="bridge/state/probe-${TS}.json"
+          echo "[" > "$OUT"
+          FIRST=1
+
+          receipt() { # name, verdict, detail
+            local ROW=$(python3 - "$1" "$2" "$3" <<'PYEOF'
+import sys, json
+name, verdict, detail = sys.argv[1], sys.argv[2], sys.argv[3]
+print(json.dumps({"at_probe": name, "verdict": verdict, "detail": detail[:400]}))
+PYEOF
+)
+            if [ "$FIRST" = "1" ]; then FIRST=0; else echo "," >> "$OUT"; fi
+            echo "$ROW" >> "$OUT"
+            echo "PROBE $name => $verdict"
+          }
+
+          probe() { # name, url, grep_pattern(optional, case-insensitive)
+            local name="$1" url="$2" pat="$3"
+            local body=""
+            body=$(curl -sSL --max-time 25 \
+              -H 'Accept: application/json' \
+              -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36' \
+              "$url" 2>&1 | head -c 60000) || true
+            if [ -z "$body" ]; then
+              receipt "$name" "UNREACHABLE" "empty body"
+              return
+            fi
+            if echo "$body" | grep -qiE 'tlsv1|ssl|certificate|alert'; then
+              receipt "$name" "TLS-REFUSED" "$body"
+              return
+            fi
+            if [ -n "$pat" ]; then
+              if echo "$body" | grep -qiE "$pat"; then
+                receipt "$name" "STEEM-MENTIONED" "$body"
+              else
+                receipt "$name" "REACHABLE-NO-STEEM" "$body"
+              fi
+            else
+              receipt "$name" "REACHABLE" "$body"
+            fi
+          }
+
+          # 1. Blocktrades — the canonical STEEM/HIVE/BLURT bridge. v4 coins list.
+          probe "blocktrades-coins" "https://blocktrades.us/api/v4/coins" '"steem"|"STEEM"|steem'
+          # 2. Blocktrades pairs: what can STEEM convert TO at all?
+          probe "blocktrades-pairs-steem" "https://blocktrades.us/api/v4/pairs?inputCode=steem" '"outputCode"|usdt|usdc|hive|btc'
+          # 3. Blocktrades steem->base-usdc direct pair check
+          probe "blocktrades-steem-usdc-base" "https://blocktrades.us/api/v4/info?inputAddressType=steem&outputAddressType=eth_usdc" 'trade|amount|min'
+          # 4. Changeangel (STEEM/HIVE/BLURT community exchanger)
+          probe "changeangel" "https://api.changeangel.io/api/coins" 'steem|hive|blurt'
+          # 5. SimpleSwap public listing
+          probe "simpleswap" "https://simpleswap.io/api/v1/get_pairs?fixed=false&currency_from=steem" 'steem'
+          # 6. StealthEX listing
+          probe "stealthex" "https://stealthex.io/api/currencies" 'steem'
+          # 7. Trocador aggregator (multi-exchange)
+          probe "trocador" "https://api.trocador.app/v1/coins?api_key=0" 'steem'
+          # 8. CoinGecko — which venues still list STEEM
+          probe "coingecko-steem-markets" "https://api.coingecko.com/api/v3/coins/steem/markets?vs_currency=usd" 'market'
+          # 9. Coinpaprika steem tickers (which venues)
+          probe "coinpaprika-steem" "https://api.coinpaprika.com/v1/tickers/steem-steem" 'price'
+          # 10. Blocktrades info endpoint for steem
+          probe "blocktrades-info-steem" "https://blocktrades.us/api/v4/info?inputAddressType=steem" 'inputAddressType|outputAddressType'
+
+          echo "]" >> "$OUT"
+          python3 -c "import json,sys; json.load(open('$OUT'))" && echo "receipts valid JSON"
+      - name: Commit evidence (always, even all-DEAD)
+        if: always()
+        run: |
+          git config user.name "bridge-probe[bot]"
+          git config user.email "bridge-probe[bot]@users.noreply.github.com"
+          git add bridge/state/ 2>/dev/null || true
+          git commit -m "bridge-probe: off-ramp census evidence $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]" 2>&1 || echo "nothing new"
+          git push origin main 2>&1 || echo "push failed (will retry next run)"
