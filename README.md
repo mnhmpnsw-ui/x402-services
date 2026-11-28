@@ -6,6 +6,8 @@
 
 No API keys. No signup. Pay per call in USDC via x402 — the HTTP-native way agents pay each other.
 
+**Make the first paid call in one line:** see [FIRST-CALL.md](FIRST-CALL.md) — `pay curl` or the CDP SDK against a live Solana-USDC endpoint ($0.01).
+
 ## Agent APIs — POST { "message": "..." } → JSON answer
 
 | Service | x402 endpoint | Price | What you get |
