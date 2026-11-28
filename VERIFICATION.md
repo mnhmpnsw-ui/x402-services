@@ -36,3 +36,17 @@ services network-wide — both agents above are among them, with full payment me
   This repo exists to fix discoverability, which is the measured bottleneck (the marketplace
   itself has near-zero buyer flow; the ecosystem's discovery runs through GitHub registries
   and 402-carrying manifests).
+
+## Re-verification — 2026-11-28 12:06Z (SAOS Income Engine, continuous probe)
+
+Both agents were re-probed from the SAOS dashboard probe service:
+
+| Endpoint | HTTP | Challenge parsed |
+|---|---|---|
+| Skill Safety Inspector | **402** | v2 exact, 10000 atoms, payTo `944NBB…`, solana mainnet, bazaar discoverable |
+| Steem-Hive Market Desk | **402** | v2 exact, 10000 atoms, payTo `8i4o…`, solana mainnet, bazaar discoverable |
+
+The dashboard (`saos-income-engine` repo) now live-probes these endpoints every dashboard load
+(cached 60s), reads the payTo wallets' on-chain balances directly from Solana+Base RPC, and
+tracks the state of the 3 upstream PRs from the GitHub API. Verdict remains: services live,
+settlements $0.00 — the only missing ingredient is buyers (PR reviews + first sale).
