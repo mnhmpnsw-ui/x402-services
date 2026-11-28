@@ -1,0 +1,286 @@
+{
+ "schema": "SAOS-FLEET-CURATE-EVIDENCE/1",
+ "at": "2026-11-28T15:29:45.587Z",
+ "what": "buyer-independent income amplification: all 11 fleet accounts (fresh SP from hands-powerup 385.999 STEEM) executed their first curation votes ever via the deterministic curate.mjs plan (posting-authority only)",
+ "why": "SP earns chain-inflation curation only when it votes. Owner order: actions not dependent on a buyer. This converts the 657.42 fleet SP from idle to earning.",
+ "gates": [
+  "verify-then-sign: derived posting pubkey == live chain authority per account (bit-for-bit, re-checked)",
+  "VP-guard linear 75->0 / 95->16 (same as curate-beat)",
+  "RC-guard: RC<20% skip",
+  "STASIS checked (active=false)",
+  "per-account dedup via post active_votes",
+  "posting-authority only — zero active keys in the curation process"
+ ],
+ "summary": {
+  "accountsVoted": 11,
+  "votesExecuted": 33,
+  "fleetSp": 657.42,
+  "amplificationVsHead": "16.6% of headcorner SP"
+ },
+ "executed": [
+  {
+   "account": "lsa",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "4da6dfa060a1dde033493bbb715b2c9735aa2553",
+   "block": 111722461,
+   "weight": 1138
+  },
+  {
+   "account": "lsa",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "926594a7e5f03c3b5826f3898bc6357e18cc039e",
+   "block": 111722462,
+   "weight": 1138
+  },
+  {
+   "account": "lsa",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "8e45e03e585acf862d8815c92e8bc4b6435ff249",
+   "block": 111722463,
+   "weight": 1138
+  },
+  {
+   "account": "siq",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "b40215f5ddd0d7ea561fb385437ffcd4576cb938",
+   "block": 111722466,
+   "weight": 1138
+  },
+  {
+   "account": "siq",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "2bb5c98c085a7d5050fbd28c84cf6a772bfb280b",
+   "block": 111722467,
+   "weight": 1138
+  },
+  {
+   "account": "siq",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "fa36b7189a8464ebcba3e88b0eb19824515f5f2e",
+   "block": 111722468,
+   "weight": 1138
+  },
+  {
+   "account": "woq",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "2968a3fd4625d625060e8177bd2bed9376385318",
+   "block": 111722471,
+   "weight": 1138
+  },
+  {
+   "account": "woq",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "34af277c6e411c359280935130912c65dbd1ba7e",
+   "block": 111722472,
+   "weight": 1138
+  },
+  {
+   "account": "woq",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "9709df9295a273cc1145572d0b39a49ff3a55c25",
+   "block": 111722473,
+   "weight": 1138
+  },
+  {
+   "account": "haran",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "47226a465b4bd8705f90b2e3fdf0c4005d2ab3b2",
+   "block": 111722476,
+   "weight": 1138
+  },
+  {
+   "account": "haran",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "59654c22e07f6d90b84f2fcf343f4de08416700a",
+   "block": 111722477,
+   "weight": 1138
+  },
+  {
+   "account": "haran",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "fcf79cc3c070a6c204f735af14dbb79d4fdd62cf",
+   "block": 111722478,
+   "weight": 1138
+  },
+  {
+   "account": "israelnews",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "e31f0b25f9925fada94f22888284c2850883798f",
+   "block": 111722481,
+   "weight": 1138
+  },
+  {
+   "account": "israelnews",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "7e4d969e0d814d9670207158339ba3eac64d6571",
+   "block": 111722482,
+   "weight": 1138
+  },
+  {
+   "account": "israelnews",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "7d577dc6542f2c170a6ddc77566d4a74bc53cd39",
+   "block": 111722483,
+   "weight": 1138
+  },
+  {
+   "account": "macrame",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "a27f1e68178d2bb8ba4ab0e8515dfbf2570b43f0",
+   "block": 111722486,
+   "weight": 1138
+  },
+  {
+   "account": "macrame",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "2f891b9f5d88b88143c4842aea186715f8de5a54",
+   "block": 111722487,
+   "weight": 1138
+  },
+  {
+   "account": "macrame",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "91dca649a1ac47ded7ce4e9041d7dfcd482dbaf2",
+   "block": 111722488,
+   "weight": 1138
+  },
+  {
+   "account": "tov",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "9eef2b5252c3b9adf0f4bfb9d58d49c757d25eff",
+   "block": 111722491,
+   "weight": 1138
+  },
+  {
+   "account": "tov",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "2408882039a7a79a382985e8d6f22665109a8d5b",
+   "block": 111722492,
+   "weight": 1138
+  },
+  {
+   "account": "tov",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "a26927d79c66a8e9ec6d682bd2db6af8a7bc1148",
+   "block": 111722493,
+   "weight": 1138
+  },
+  {
+   "account": "wic",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "5b22cbe7253a6bef87cc554f11b81fd3712fd3c2",
+   "block": 111722507,
+   "weight": 1600
+  },
+  {
+   "account": "wic",
+   "author": "simonjay",
+   "permlink": "daily-steem-price-update-27-11-2026",
+   "txid": "2f1496410e92a2a8bc419b9beffae61db07aee37",
+   "block": 111722508,
+   "weight": 1600
+  },
+  {
+   "account": "wic",
+   "author": "mpu.gandring",
+   "permlink": "sistem-voting-blockchain-indonesia-butuh-zero-data-loss-backup-disaster-recovery-multi-node-lokal-skalabilitas-tinggi",
+   "txid": "e89c3a1339dddac6bd3b8dd3096446e256ba9953",
+   "block": 111722509,
+   "weight": 1600
+  },
+  {
+   "account": "wog",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "91938cdbd35c6b56429b8733ca931e02a96c7e74",
+   "block": 111722512,
+   "weight": 1138
+  },
+  {
+   "account": "wog",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "4d736abf94dcbbc57531ec1501b3c67c6282658a",
+   "block": 111722513,
+   "weight": 1138
+  },
+  {
+   "account": "wog",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "fe1aa5f74cf9205f54e0a956869dfcab1702f119",
+   "block": 111722514,
+   "weight": 1138
+  },
+  {
+   "account": "cashmachine",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "deee4b127cb1488b42b4d0c90952cefa74449ac8",
+   "block": 111722517,
+   "weight": 1138
+  },
+  {
+   "account": "cashmachine",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "5ab1c270349cb35d91ab88c3de76c7307c8df48f",
+   "block": 111722518,
+   "weight": 1138
+  },
+  {
+   "account": "cashmachine",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "cc5f14602e0af21ae02640fcb31d4d71ef4ccd01",
+   "block": 111722519,
+   "weight": 1138
+  },
+  {
+   "account": "hcsoldier6",
+   "author": "kiwiscanfly",
+   "permlink": "another-day-another-52-kilometers",
+   "txid": "67abe2cab81c30ba12ab8d030d1111b3b14f3594",
+   "block": 111722521,
+   "weight": 1138
+  },
+  {
+   "account": "hcsoldier6",
+   "author": "steem-agora",
+   "permlink": "26-11-28",
+   "txid": "53899b7c1b0e7b6d9125fc8e0f65df70e1a00649",
+   "block": 111722522,
+   "weight": 1138
+  },
+  {
+   "account": "hcsoldier6",
+   "author": "vaibhavshah",
+   "permlink": "daily-crypto-news-summary-28-november-2026-24792676",
+   "txid": "fcfcc1224926d81059c7985de93ec80c6293e179",
+   "block": 111722523,
+   "weight": 1138
+  }
+ ]
+}
