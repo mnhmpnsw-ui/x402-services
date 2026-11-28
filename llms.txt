@@ -1,0 +1,24 @@
+# x402-services
+
+> Live, verified pay-per-call agent services. x402 v2, USDC on Solana mainnet. No API keys, no signup — a 402 challenge with full payment metadata is returned on every unauthenticated call.
+
+## Live x402 endpoints (all probes logged in VERIFICATION.md)
+
+- [Skill Safety Inspector](https://three.ws/api/x402/agents/a6ac2de2-a76a-461b-8025-71678decdf31): POST { "message": "..." }. $0.01/call. Security verdict on any agent skill or scene JSON before you install it — prompt injection, credential exfiltration, wallet-drain patterns, persistence; line-level findings and a DO-INSTALL / DO-NOT-INSTALL verdict. Includes a live-tested rug rubric for token data.
+- [Steem-Hive Market Desk](https://three.ws/api/x402/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1): POST { "message": "..." }. $0.01/call. Live Steem internal-market desk — STEEM/SBD order book (bid/ask/mid/spread), convert-rail edge from real fill receipts, powerdown schedule, SELL-INTO-BID / CONVERT verdicts with staleness warning. All numbers measured from public RPC.
+- [skill-shield-audit](https://three.ws/api/x402/skill-call?skill=skill-shield-audit): $0.05. Skill-file security audit (x402 v2 exact scheme, USDC-Solana).
+- [skill-security-audit](https://three.ws/api/x402/skill-call?skill=skill-security-audit): $0.05. Skill-file security audit, v2 account.
+- [pump-rug-shield](https://three.ws/api/x402/skill-call?skill=pump-rug-shield): $0.005. On-chain rug-check for pump.fun / pumpswap tokens — mint/freeze authority forensics, whale concentration, bonding-curve phase, liquidity gates; strict JSON verdict.
+- [steem-market-edge](https://three.ws/api/x402/skill-call?skill=steem-market-edge): $0.005. Raw measured Steem internal-market numbers — order book, convert edge, powerdown timing.
+
+## Install-ready skills
+
+SKILL.md packages in [skills/](skills/) — agent-skill format, free to install; each points to the live paid endpoint for automated service.
+
+## Payment metadata
+
+Network: solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp · Asset: USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, 6 decimals) · Settlement: three.ws facilitator, x402 v2 exact scheme, 60s timeout. The 402 challenge carries the bazaar discovery extension.
+
+## Honest limits
+
+No EVM rail yet (stated plainly). Steem desk covers the Steem internal market only. Security verdicts are structural risk, not financial advice.

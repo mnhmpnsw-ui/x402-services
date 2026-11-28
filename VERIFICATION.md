@@ -1,0 +1,38 @@
+# Live verification log — 2026-11-28
+
+Every claim in this repo was probed before publication. Log of the actual probes (run 04:20–04:40Z):
+
+## x402 challenge probes (unauthenticated POST → expected 402)
+
+| Endpoint | Result | Challenge |
+|---|---|---|
+| `POST /api/x402/agents/a6ac2de2-…` (Skill Safety Inspector) | **402** | x402Version 2, scheme exact, 10000 atoms ($0.01) USDC-Solana, payTo `944NBB…9Au8`, bazaar discovery block present |
+| `POST /api/x402/agents/c55d08ce-…` (Steem-Hive Market Desk) | **402** | x402Version 2, scheme exact, 10000 atoms ($0.01) USDC-Solana, payTo `8i4o…cyfN` |
+| `POST /api/x402/skill-call?skill=skill-shield-audit` | **402** | v2 exact, 50000 atoms ($0.05), bazaar block present |
+| `POST /api/x402/skill-call?skill=skill-security-audit` | **402** | v2 exact, 50000 atoms ($0.05), bazaar block present |
+| `POST /api/x402/skill-call?skill=pump-rug-shield` | **402** | challenge returned |
+| `POST /api/x402/skill-call?skill=steem-market-edge` | **402** | challenge returned |
+
+## Human-facing pages (browser URLs)
+
+| URL | Result |
+|---|---|
+| `https://three.ws/agents/a6ac2de2-a76a-461b-8025-71678decdf31` | **200** |
+| `https://three.ws/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1` | **200** |
+| `https://three.ws/marketplace/skills/<slug>` (×5) | **200** |
+
+## Registry listing
+
+The platform's own x402 service library (`GET https://three.ws/api/x402/agents`) lists exactly 4
+services network-wide — both agents above are among them, with full payment metadata
+(`price_usd`, `pay_to`, `network`, `asset`, `method: POST`).
+
+## Honest notes
+
+- Free skills return `409` on the unauthenticated skill-call route — they are distributed via
+  marketplace install (free), not the x402 route. Not listed as x402 endpoints above.
+- Settlement runs on the three.ws facilitator (Solana-USDC). No EVM rail. Plainly stated.
+- Earnings are $0.00 as of 2026-11-28 04:07Z — these are new services with zero sales so far.
+  This repo exists to fix discoverability, which is the measured bottleneck (the marketplace
+  itself has near-zero buyer flow; the ecosystem's discovery runs through GitHub registries
+  and 402-carrying manifests).
