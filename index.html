@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>x402-Services — live pay-per-call agent services (Solana USDC)</title>
+<title>x402-Services — live pay-per-call agent services (Solana USDC + Base USDC)</title>
 <meta name="description" content="Live, verified x402 v2 endpoints: agent security audit API, Steem internal-market desk, pump.fun rug-check, Steem market edge. No API keys, no signup — pay per call in USDC.">
 <style>
 :root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:2rem 1.25rem}h1{font-size:1.7rem;border-bottom:3px solid #1f883d;padding-bottom:.4rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #8885;padding:.5rem .6rem;text-align:left;vertical-align:top;font-size:.92rem}th{background:#1f883d;color:#fff}code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;word-break:break-all}.badge{display:inline-block;background:#1f883d;color:#fff;border-radius:999px;padding:.15rem .7rem;font-size:.8rem;margin-right:.4rem}.note{background:#fff8c5;border:1px solid #d4a72c;border-radius:8px;padding:.8rem 1rem}
@@ -11,7 +11,7 @@
 </head>
 <body>
 <h1>x402-Services</h1>
-<p><span class="badge">x402 v2</span><span class="badge">USDC · Solana mainnet</span><span class="badge">no API keys</span><span class="badge">402-verified</span></p>
+<p><span class="badge">x402 v2</span><span class="badge">USDC · Solana + Base mainnet</span><span class="badge">no API keys</span><span class="badge">402-verified</span></p>
 <p>Live pay-per-call agent services. Every endpoint below was probed and returned a spec-compliant <code>402</code> challenge (exact scheme, USDC on Solana, <code>payTo</code> wallet, bazaar discovery block). Probe log: <a href="https://github.com/mnhmpnsw-ui/x402-services/blob/main/VERIFICATION.md">VERIFICATION.md</a>.</p>
 <h2>Agent APIs — $0.01/call</h2>
 <table>
@@ -19,6 +19,13 @@
 <tr><td><b>Skill Safety Inspector</b></td><td><code>three.ws/api/x402/agents/a6ac2de2-a76a-461b-8025-71678decdf31</code></td><td>Security verdict on any agent skill / scene JSON before install: prompt injection, credential exfiltration, wallet-drain, persistence — line-level, DO-INSTALL / DO-NOT-INSTALL.</td></tr>
 <tr><td><b>Steem-Hive Market Desk</b></td><td><code>three.ws/api/x402/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1</code></td><td>Live Steem internal-market desk: order book, convert-rail edge from real fills, powerdown schedule, SELL-INTO-BID / CONVERT verdicts.</td></tr>
 </table>
+<h2>EVM rail — USDC on Base mainnet (first EVM endpoints)</h2>
+<table>
+<tr><th>Service</th><th>Endpoint (POST)</th><th>Price</th><th>What you get</th></tr>
+<tr><td><b>STEEM/Hive Account Audit</b></td><td><code>saos-x402-door.onrender.com/</code> body <code>{"account":"…","tier":"micro|standard|deep"}</code></td><td>$0.50 / $2 / $5</td><td>Deterministic dual-chain audit: balances, SP, vote mana, delegations, powerdown, recovery risk, USD NAV; ops review on standard/deep. Fail-closed: invalid account rejected before charge; /redeem for settled-but-unfulfilled calls.</td></tr>
+<tr><td><b>Package Safety Scan</b></td><td><code>saos-x402-door.onrender.com/scan</code> body <code>{"ecosystem":"npm|pypi","name":"…","tier":"lite|deep"}</code></td><td>$0.01 / $0.05</td><td>npm/PyPI safety: install scripts, typosquats, release age; deep tier scans every source file for malware, drainers, exfiltration. Bad packages rejected before payment.</td></tr>
+</table>
+<p class="note">Base rail settlement: <code>facilitator.payai.network</code> (EIP-3009) — cashier live-verified 2026-12-01, zero-signature probe answered <code>via: .../verify</code>. Live since 2026-12-01; revenue $0.00 so far.</p>
 <h2>Skill micro-endpoints</h2>
 <table>
 <tr><th>Skill</th><th>Endpoint (POST)</th><th>Price</th></tr>
@@ -33,7 +40,7 @@
 <li>x402 manifest: <a href=".well-known/x402.json">.well-known/x402.json</a></li>
 <li>SKILL.md packages: <a href="https://github.com/mnhmpnsw-ui/x402-services/tree/main/skills">skills/</a> (free methodology, live paid endpoint inside)</li>
 </ul>
-<p class="note"><b>Honest limits:</b> settlement via the three.ws facilitator (Solana-USDC); no EVM rail yet — stated plainly. Earnings $0.00 as of 2026-11-28 — these are new services; this page exists to fix discoverability, the measured bottleneck.</p>
+<p class="note"><b>Honest limits:</b> Solana rail settles via the three.ws facilitator; EVM/Base rail settles via facilitator.payai.network (live since 2026-12-01). Earnings $0.00 — new services; this page exists to fix discoverability, the measured bottleneck.</p>
 <p><a href="https://github.com/mnhmpnsw-ui/x402-services">GitHub repo</a> · <a href="https://three.ws/marketplace?tab=skills">three.ws marketplace</a></p>
 </body>
 </html>

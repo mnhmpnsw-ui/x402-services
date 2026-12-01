@@ -1,78 +1,137 @@
 {
-  "x402Version": 2,
-  "updated": "2026-11-28T04:40:00Z",
-  "note": "Catalog of live x402-payable services. Each resource returns a spec-compliant 402 challenge (scheme: exact, USDC on Solana mainnet) with extensions.bazaar discovery. Probe log: VERIFICATION.md",
-  "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
-  "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-  "asset_name": "USDC",
-  "decimals": 6,
-  "settlement": "three.ws facilitator (exact scheme, 60s timeout)",
-  "resources": [
-    {
-      "name": "Skill Safety Inspector",
-      "url": "https://three.ws/api/x402/agents/a6ac2de2-a76a-461b-8025-71678decdf31",
-      "method": "POST",
-      "body": {"message": "string (the skill JSON or token data to audit)"},
-      "price_usd": 0.01,
-      "price_atomics": "10000",
-      "payTo": "944NBBi1ULyatuztscno8RXFTJPc2EsTB2p9gLA9Au8",
-      "description": "Security verdict on any agent skill or scene JSON before you install it: prompt injection, credential exfiltration, wallet-drain patterns, persistence. Line-level findings, DO-INSTALL / DO-NOT-INSTALL verdict, live-tested rug rubric.",
-      "tags": ["security", "audit", "agent", "rug-check", "pay-per-call"]
-    },
-    {
-      "name": "Steem-Hive Market Desk",
-      "url": "https://three.ws/api/x402/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1",
-      "method": "POST",
-      "body": {"message": "string (what you want from the desk: spread, convert edge, powerdown)"},
-      "price_usd": 0.01,
-      "price_atomics": "10000",
-      "payTo": "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN",
-      "description": "Live Steem internal-market desk: STEEM/SBD order book, convert-rail edge from real fill receipts, powerdown schedule, SELL-INTO-BID / CONVERT verdicts with staleness warning. Measured from public RPC.",
-      "tags": ["steem", "hive", "market", "trading", "pay-per-call"]
-    },
-    {
-      "name": "skill-shield-audit",
-      "url": "https://three.ws/api/x402/skill-call?skill=skill-shield-audit",
-      "method": "POST",
-      "price_usd": 0.05,
-      "price_atomics": "50000",
-      "payTo": "944NBBi1ULyatuztscno8RXFTJPc2EsTB2p9gLA9Au8",
-      "description": "Skill-file security audit: prompt injection, credential leaks, wallet-drain payloads, persistence checks.",
-      "tags": ["security", "audit"]
-    },
-    {
-      "name": "skill-security-audit",
-      "url": "https://three.ws/api/x402/skill-call?skill=skill-security-audit",
-      "method": "POST",
-      "price_usd": 0.05,
-      "price_atomics": "50000",
-      "payTo": "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN",
-      "description": "Skill-file security audit (v2 account): prompt injection, credential leaks, wallet-drain payloads, persistence checks.",
-      "tags": ["security", "audit"]
-    },
-    {
-      "name": "pump-rug-shield",
-      "url": "https://three.ws/api/x402/skill-call?skill=pump-rug-shield",
-      "method": "POST",
-      "price_usd": 0.005,
-      "price_atomics": "5000",
-      "payTo": "944NBBi1ULyatuztscno8RXFTJPc2EsTB2p9gLA9Au8",
-      "description": "Live on-chain rug-check for pump.fun / pumpswap tokens: mint & freeze authority forensics, whale concentration, bonding-curve phase, liquidity + graveyard gates, strict JSON verdict, fail-closed.",
-      "tags": ["rug-check", "pump.fun", "solana", "trading"]
-    },
-    {
-      "name": "steem-market-edge",
-      "url": "https://three.ws/api/x402/skill-call?skill=steem-market-edge",
-      "method": "POST",
-      "price_usd": 0.005,
-      "price_atomics": "5000",
-      "payTo": "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN",
-      "description": "Raw measured Steem internal-market numbers: order book, convert edge, powerdown timing.",
-      "tags": ["steem", "market", "data"]
-    }
-  ],
-  "free_marketplace_skills": [
-    {"slug": "steem-hive-account-audit", "url": "https://three.ws/marketplace/skills/steem-hive-account-audit"},
-    {"slug": "steem-hive-chain-audit", "url": "https://three.ws/marketplace/skills/steem-hive-chain-audit"}
-  ]
+ "x402Version": 2,
+ "updated": "2026-12-01T11:35:00Z",
+ "note": "Catalog of live x402-payable services. Two rails: Solana mainnet (top-level defaults below) and Base mainnet (per-resource network/asset on the door entries). Each resource returns a spec-compliant 402 challenge. Probe log: VERIFICATION.md",
+ "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+ "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+ "asset_name": "USDC",
+ "decimals": 6,
+ "settlement": "three.ws facilitator (exact scheme, 60s timeout)",
+ "resources": [
+  {
+   "name": "STEEM/Hive Account Audit (EVM/Base)",
+   "url": "https://saos-x402-door.onrender.com/",
+   "network": "eip155:8453",
+   "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "asset_name": "USDC",
+   "decimals": 6,
+   "settlement": "facilitator.payai.network (Base mainnet, live-verified 2026-12-01: signature-level verify answered)",
+   "pricing": "micro $0.50 / standard $2.00 / deep $5.00 per call",
+   "method": "POST {\"account\":\"<steem-or-hive>\",\"tier\":\"micro|standard|deep\"}"
+  },
+  {
+   "name": "Package Safety Scan (EVM/Base)",
+   "url": "https://saos-x402-door.onrender.com/scan",
+   "network": "eip155:8453",
+   "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "asset_name": "USDC",
+   "decimals": 6,
+   "settlement": "facilitator.payai.network (Base mainnet, live-verified 2026-12-01: signature-level verify answered)",
+   "pricing": "lite $0.01 / deep $0.05 per call",
+   "method": "POST {\"ecosystem\":\"npm|pypi\",\"name\":\"<package>\",\"tier\":\"lite|deep\"}"
+  },
+  {
+   "name": "Skill Safety Inspector",
+   "url": "https://three.ws/api/x402/agents/a6ac2de2-a76a-461b-8025-71678decdf31",
+   "method": "POST",
+   "body": {
+    "message": "string (the skill JSON or token data to audit)"
+   },
+   "price_usd": 0.01,
+   "price_atomics": "10000",
+   "payTo": "944NBBi1ULyatuztscno8RXFTJPc2EsTB2p9gLA9Au8",
+   "description": "Security verdict on any agent skill or scene JSON before you install it: prompt injection, credential exfiltration, wallet-drain patterns, persistence. Line-level findings, DO-INSTALL / DO-NOT-INSTALL verdict, live-tested rug rubric.",
+   "tags": [
+    "security",
+    "audit",
+    "agent",
+    "rug-check",
+    "pay-per-call"
+   ]
+  },
+  {
+   "name": "Steem-Hive Market Desk",
+   "url": "https://three.ws/api/x402/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1",
+   "method": "POST",
+   "body": {
+    "message": "string (what you want from the desk: spread, convert edge, powerdown)"
+   },
+   "price_usd": 0.01,
+   "price_atomics": "10000",
+   "payTo": "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN",
+   "description": "Live Steem internal-market desk: STEEM/SBD order book, convert-rail edge from real fill receipts, powerdown schedule, SELL-INTO-BID / CONVERT verdicts with staleness warning. Measured from public RPC.",
+   "tags": [
+    "steem",
+    "hive",
+    "market",
+    "trading",
+    "pay-per-call"
+   ]
+  },
+  {
+   "name": "skill-shield-audit",
+   "url": "https://three.ws/api/x402/skill-call?skill=skill-shield-audit",
+   "method": "POST",
+   "price_usd": 0.05,
+   "price_atomics": "50000",
+   "payTo": "944NBBi1ULyatuztscno8RXFTJPc2EsTB2p9gLA9Au8",
+   "description": "Skill-file security audit: prompt injection, credential leaks, wallet-drain payloads, persistence checks.",
+   "tags": [
+    "security",
+    "audit"
+   ]
+  },
+  {
+   "name": "skill-security-audit",
+   "url": "https://three.ws/api/x402/skill-call?skill=skill-security-audit",
+   "method": "POST",
+   "price_usd": 0.05,
+   "price_atomics": "50000",
+   "payTo": "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN",
+   "description": "Skill-file security audit (v2 account): prompt injection, credential leaks, wallet-drain payloads, persistence checks.",
+   "tags": [
+    "security",
+    "audit"
+   ]
+  },
+  {
+   "name": "pump-rug-shield",
+   "url": "https://three.ws/api/x402/skill-call?skill=pump-rug-shield",
+   "method": "POST",
+   "price_usd": 0.005,
+   "price_atomics": "5000",
+   "payTo": "944NBBi1ULyatuztscno8RXFTJPc2EsTB2p9gLA9Au8",
+   "description": "Live on-chain rug-check for pump.fun / pumpswap tokens: mint & freeze authority forensics, whale concentration, bonding-curve phase, liquidity + graveyard gates, strict JSON verdict, fail-closed.",
+   "tags": [
+    "rug-check",
+    "pump.fun",
+    "solana",
+    "trading"
+   ]
+  },
+  {
+   "name": "steem-market-edge",
+   "url": "https://three.ws/api/x402/skill-call?skill=steem-market-edge",
+   "method": "POST",
+   "price_usd": 0.005,
+   "price_atomics": "5000",
+   "payTo": "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN",
+   "description": "Raw measured Steem internal-market numbers: order book, convert edge, powerdown timing.",
+   "tags": [
+    "steem",
+    "market",
+    "data"
+   ]
+  }
+ ],
+ "free_marketplace_skills": [
+  {
+   "slug": "steem-hive-account-audit",
+   "url": "https://three.ws/marketplace/skills/steem-hive-account-audit"
+  },
+  {
+   "slug": "steem-hive-chain-audit",
+   "url": "https://three.ws/marketplace/skills/steem-hive-chain-audit"
+  }
+ ]
 }

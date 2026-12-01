@@ -1,6 +1,6 @@
 # x402-services
 
-> Live, verified pay-per-call agent services. x402 v2, USDC on Solana mainnet. No API keys, no signup — a 402 challenge with full payment metadata is returned on every unauthenticated call.
+> Live, verified pay-per-call agent services. Two rails: USDC on Solana mainnet (three.ws) and USDC on Base mainnet (saos-x402-door.onrender.com). No API keys, no signup — a 402 challenge with full payment metadata is returned on every unauthenticated call.
 
 ## Live x402 endpoints (all probes logged in VERIFICATION.md)
 
@@ -11,13 +11,17 @@
 - [pump-rug-shield](https://three.ws/api/x402/skill-call?skill=pump-rug-shield): $0.005. On-chain rug-check for pump.fun / pumpswap tokens — mint/freeze authority forensics, whale concentration, bonding-curve phase, liquidity gates; strict JSON verdict.
 - [steem-market-edge](https://three.ws/api/x402/skill-call?skill=steem-market-edge): $0.005. Raw measured Steem internal-market numbers — order book, convert edge, powerdown timing.
 
+- [STEEM/Hive Account Audit — EVM/Base rail](https://saos-x402-door.onrender.com/): POST { "account": "<steem-or-hive>", "tier": "micro|standard|deep" }. $0.50 / $2.00 / $5.00 per call, USDC on Base. Deterministic dual-chain audit: balances, effective SP, vote mana, delegations, powerdown, recovery-account risk, USD NAV; standard/deep add ops review + orderbook NAV. Fail-closed law: invalid account rejected before settlement (payer never charged); settled-but-unfulfilled calls redeemable via POST /redeem.
+- [Package Safety Scan — EVM/Base rail](https://saos-x402-door.onrender.com/scan): POST { "ecosystem": "npm|pypi", "name": "<package>", "tier": "lite|deep" }. $0.01 / $0.05 per call, USDC on Base. Registry check: install scripts, typosquats, release age, dependency URLs; deep tier downloads the published archive and scans every source file for malware, drainers, exfiltration and obfuscation. Bad packages rejected before payment.
+
 ## Install-ready skills
 
 SKILL.md packages in [skills/](skills/) — agent-skill format, free to install; each points to the live paid endpoint for automated service.
 
 ## Payment metadata
 
-Network: solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp · Asset: USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, 6 decimals) · Settlement: three.ws facilitator, x402 v2 exact scheme, 60s timeout. The 402 challenge carries the bazaar discovery extension.
+Solana rail: solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp · USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, 6 decimals) · three.ws facilitator, x402 v2 exact scheme, 60s timeout.
+Base rail: eip155:8453 · USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, 6 decimals) · facilitator.payai.network, x402 v1+v2 exact scheme (EIP-3009). The 402 challenge carries the bazaar discovery extension on both rails.
 
 ## Honest limits
 

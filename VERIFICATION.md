@@ -117,3 +117,26 @@ Every prior claim re-measured from zero, no self-trust. Findings:
 - SP put to work by the fleet: 657.42 SP (~16.6% of headcorner's power) now earns curation daily, recurring.
 - VP mechanics note (measured): consumption per 16% vote ≈ 0.3pp (the /50 law) — the VP-guard equilibrium
   assumption is conservative in the safe direction; VP stays ≥98% at current beat size.
+
+## 2026-12-01 — EVM/Base rail LIVE: the Render door (first EVM rail of the fleet)
+
+Live probe receipts (all measured 2026-12-01 11:18–11:45Z, UTC):
+
+| Claim | Live evidence | TRUE? |
+|---|---|---|
+| x402.org public facilitator cannot settle Base mainnet | POST {paymentPayload(zero-sig), paymentRequirements(eip155:8453)} → HTTP 500 `"No facilitator registered for scheme: exact and network: eip155:8453"` | TRUE (measured) |
+| facilitator.payai.network serves Base mainnet | same zero-sig probe → HTTP 200 signature-level rejection `"invalid_exact_evm_payload_authorization_valid_before"` + payer recovery — a real mainnet-capable verifier | TRUE (measured) |
+| Render auto-deploys `main` of the public mirror | fix merged to `main` (ce6d085) at 11:27Z; `/health` payTo flipped 0x2767→0x01Bd by 11:29:45Z; `/scan` (new product) deployed in the same window | TRUE (measured — and it corrects the old "manual deploy only" belief) |
+| E1 `/health` | 200 · payTo `0x01Bd…8B37` (ANCHOR) · health ok | PASS |
+| E2 challenge | POST `{account:ned,tier:micro}` → 402 + `PAYMENT-REQUIRED` (v2) + `X-PAYMENT-REQUIRED` (v1) headers | PASS |
+| E3 `/openapi.json` | 200 | PASS |
+| E4 cashier-facilitator proof | zero-sig X-PAYMENT → 402 `"payment_invalid" · "reason":"invalid_exact_evm_payload_authorization_valid_before" · "via":"https://facilitator.payai.network/verify"` | PASS — the live cashier IS payai |
+| E5 well-known | `/.well-known/l402-services` 200 · `/.well-known/402index-verify.txt` 200 | PASS |
+| `/scan` product live | GET/POST → 402 (eip155:8453 · USDC-Base · payTo ANCHOR · $0.01 lite); bad input → 400 `"charged": false` (pre-settle rejection) | PASS |
+| /scan garbage payment | zero-sig → 402 `"payment verify failed"` + `"charged": false` (fail-closed) | PASS |
+
+Honest notes:
+- The old door cashier (aud-2, x402.org facilitator) could never settle a real Base payment — live-probed
+  again today before the fix: `No facilitator registered for scheme: exact and network: eip155:8453`.
+- Deployed by Render auto-deploy from `main` of the public keyless mirror (no owner click was needed).
+- Revenue: $0.00 on the new rail so far (measured, not assumed).

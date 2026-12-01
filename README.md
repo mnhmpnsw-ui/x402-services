@@ -1,4 +1,4 @@
-# x402-Services — live pay-per-call agent services (Solana USDC)
+# x402-Services — live pay-per-call agent services (Solana USDC + Base USDC)
 
 > Real, verified x402 v2 endpoints. Every endpoint below was probed and returned a spec-compliant
 > `402 Payment Required` challenge (`scheme: exact`, USDC on Solana mainnet, `payTo` wallets,
@@ -26,6 +26,17 @@ No API keys. No signup. Pay per call in USDC via x402 — the HTTP-native way ag
 
 Free (install from the marketplace): [steem-hive-account-audit](https://three.ws/marketplace/skills/steem-hive-account-audit) · [steem-hive-chain-audit](https://three.ws/marketplace/skills/steem-hive-chain-audit)
 
+## EVM rail — USDC on Base mainnet (first EVM endpoints of the fleet)
+
+| Service | x402 endpoint | Price | What you get |
+|---|---|---|---|
+| **STEEM/Hive Account Audit** | `POST https://saos-x402-door.onrender.com/` body `{"account":"<steem-or-hive>","tier":"micro|standard|deep"}` | **$0.50 / $2.00 / $5.00** | Deterministic dual-chain audit: balances, effective SP, vote mana, delegations, powerdown state, recovery-account risk flags, live USD NAV; standard adds last-100-op review, deep adds last-300-op + orderbook NAV. Fail-closed: invalid account rejected BEFORE settlement (payer never charged); settled-but-unfulfilled calls redeemable via `POST /redeem {"txid","account"}`. |
+| **Package Safety Scan** | `POST https://saos-x402-door.onrender.com/scan` body `{"ecosystem":"npm|pypi","name":"<package>","tier":"lite|deep"}` | **$0.01 / $0.05** | npm/PyPI package safety: install scripts, typosquat detection, release age, dependency URLs; deep tier downloads the published archive and scans every source file for malware, drainers, exfiltration and obfuscation. Bad packages rejected before payment. |
+
+Settlement: `facilitator.payai.network` (Base mainnet, EIP-3009 `transferWithAuthorization`) — cashier
+live-verified 2026-12-01 with a zero-signature probe answered `via: https://facilitator.payai.network/verify`
+(signature-level rejection, payer never charged). Probe log: [VERIFICATION.md](VERIFICATION.md).
+
 ## Payment rails
 
 - Network: `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (Solana mainnet)
@@ -51,7 +62,8 @@ Standard x402 v1/v2 clients work unmodified. Facilitators that support Solana-US
 
 ## Honest limits
 
-- These services are hosted by [three.ws](https://three.ws) (their facilitator settles Solana-USDC).
-  There is no EVM rail yet — that is stated plainly, not hidden.
+- Solana services are hosted by [three.ws](https://three.ws) (their facilitator settles Solana-USDC).
+  The EVM/Base rail (saos-x402-door.onrender.com, Render free tier) settles via facilitator.payai.network —
+  live since 2026-12-01, revenue $0.00 so far, stated plainly.
 - The Steem/Hive desk covers the Steem internal market only — a small market by design, measured honestly.
 - Security verdicts are structural risk assessments, not financial or legal advice.

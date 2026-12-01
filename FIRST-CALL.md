@@ -60,3 +60,21 @@ bootstraps discovery — after settlement, the endpoints become searchable by ev
 (CDP SDK `searchX402Resources`, the Bazaar MCP server, Amazon Bedrock AgentCore, agentic.market).
 
 Skill micro-endpoints (`$0.005`–`$0.05`) are listed in the [README](README.md).
+
+
+## First paid call on the Base rail (EVM)
+
+The EVM rail endpoints live at `saos-x402-door.onrender.com` (USDC on Base mainnet, EIP-3009
+`transferWithAuthorization`, facilitator `facilitator.payai.network`):
+
+```bash
+curl -i -X POST https://saos-x402-door.onrender.com/ \
+  -H 'content-type: application/json' \
+  -d '{"account":"ned","tier":"micro"}'
+# → 402 + X-PAYMENT-REQUIRED: build the USDC transfer authorization for payTo,
+#   retry with X-PAYMENT (base64url) → 200 + audit JSON + on-chain receipt (txid)
+```
+
+Standard x402 v1/v2 EVM clients work unmodified. Fail-closed law: an invalid account is
+rejected BEFORE settlement (the payer is never charged); a settled-but-unfulfilled call is
+redeemable at `POST /redeem {"txid","account"}` — the settlement is re-verified on-chain.
