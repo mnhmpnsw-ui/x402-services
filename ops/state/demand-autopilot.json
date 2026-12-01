@@ -1,5 +1,5 @@
 {
- "at": "2026-12-01T14:30:49.463Z",
+ "at": "2026-12-01T20:55:04.154Z",
  "verdict": "REDx1",
  "supply": {
   "doorHealth": true,
@@ -18,7 +18,7 @@
      "C/caution"
     ]
    },
-   "door": "?/insufficient_data",
+   "door": "C/caution",
    "doorScan": "queued"
   },
   "the402": {
