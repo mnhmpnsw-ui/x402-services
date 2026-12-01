@@ -31,7 +31,11 @@ services network-wide — both agents above are among them, with full payment me
 
 - Free skills return `409` on the unauthenticated skill-call route — they are distributed via
   marketplace install (free), not the x402 route. Not listed as x402 endpoints above.
-- Settlement runs on the three.ws facilitator (Solana-USDC). No EVM rail. Plainly stated.
+- Settlement runs on the three.ws facilitator (Solana-USDC). The EVM/Base rail is LIVE since
+  2026-12-01 (Render auto-deploy, E1-E5 live-verified): facilitator.payai.network, payTo
+  0x01Bd…8B37 (ANCHOR), door + /scan both 402-challenge on mainnet. Listed on the402.dev
+  (door + /scan, verdict=payable) and true402.dev (id 54a58743, manifest served from
+  /.well-known/x402-service.json on the door itself).
 - Earnings are $0.00 as of 2026-11-28 04:07Z — these are new services with zero sales so far.
   This repo exists to fix discoverability, which is the measured bottleneck (the marketplace
   itself has near-zero buyer flow; the ecosystem's discovery runs through GitHub registries

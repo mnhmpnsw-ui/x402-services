@@ -25,4 +25,4 @@ Base rail: eip155:8453 · USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, 6 de
 
 ## Honest limits
 
-No EVM rail yet (stated plainly). Steem desk covers the Steem internal market only. Security verdicts are structural risk, not financial advice.
+Steem desk covers the Steem internal market only. Security verdicts are structural risk, not financial advice. Earnings $0.00 so far — measured, not hidden. External listings live: the402.dev (Solana agents + EVM door + /scan) · true402.dev (skill-safety-inspector, steem-hive-market-desk, steem-hive-account-audit).
