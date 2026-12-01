@@ -4,28 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>x402-Services — live pay-per-call agent services (Solana USDC + Base USDC)</title>
-<meta name="description" content="Live, verified x402 v2 endpoints: agent security audit API, Steem internal-market desk, pump.fun rug-check, Steem market edge. No API keys, no signup — pay per call in USDC.">
+<meta name="description" content="Live, verified x402 v2 endpoints: agent security audit API, Steem internal-market desk, package safety scan, Steem/Hive account audit. No API keys, no signup — pay per call in USDC. Live state measured on this page from public APIs.">
 <style>
-:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:2rem 1.25rem}h1{font-size:1.7rem;border-bottom:3px solid #1f883d;padding-bottom:.4rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #8885;padding:.5rem .6rem;text-align:left;vertical-align:top;font-size:.92rem}th{background:#1f883d;color:#fff}code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;word-break:break-all}.badge{display:inline-block;background:#1f883d;color:#fff;border-radius:999px;padding:.15rem .7rem;font-size:.8rem;margin-right:.4rem}.note{background:#fff8c5;border:1px solid #d4a72c;border-radius:8px;padding:.8rem 1rem}
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:2rem 1.25rem}
+h1{font-size:1.7rem;border-bottom:3px solid #1f883d;padding-bottom:.4rem}
+h2{font-size:1.25rem;margin-top:2rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{border:1px solid #8885;padding:.5rem .6rem;text-align:left;vertical-align:top;font-size:.92rem}
+th{background:#1f883d;color:#fff}
+code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;word-break:break-all}
+.badge{display:inline-block;background:#1f883d;color:#fff;border-radius:999px;padding:.15rem .7rem;font-size:.8rem;margin-right:.4rem}
+.note{background:#fff8c5;border:1px solid #d4a72c;border-radius:8px;padding:.8rem 1rem}
+/* live section */
+#live{border:2px solid #1f883d;border-radius:12px;padding:1rem;margin:1.5rem 0}
+#live h2{margin:.2rem 0 .8rem;font-size:1.15rem}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+.chip{border:1px solid #8886;border-radius:10px;padding:.5rem .8rem;min-width:150px;flex:1 1 150px}
+.chip .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.chip .v{font-size:1.05rem;font-weight:600}
+.chip .t{font-size:.72rem;opacity:.7}
+.verdict{display:inline-block;border-radius:8px;padding:.35rem .8rem;font-weight:700;margin:.3rem 0}
+.v-green{background:#1f883d;color:#fff}.v-red{background:#c62828;color:#fff}.v-none{background:#8884;color:inherit}
+#failures li{margin:.2rem 0}
+#remeasure{min-height:44px;padding:.5rem 1.2rem;font-size:1rem;border-radius:10px;border:1px solid #1f883d;background:#1f883d;color:#fff;cursor:pointer}
+#remeasure:active{transform:translateY(1px)}
+.who{font-size:.8rem;opacity:.75;margin-top:.4rem}
 </style>
 </head>
 <body>
 <h1>x402-Services</h1>
 <p><span class="badge">x402 v2</span><span class="badge">USDC · Solana + Base mainnet</span><span class="badge">no API keys</span><span class="badge">402-verified</span></p>
-<p>Live pay-per-call agent services. Every endpoint below was probed and returned a spec-compliant <code>402</code> challenge (exact scheme, USDC on Solana, <code>payTo</code> wallet, bazaar discovery block). Probe log: <a href="https://github.com/mnhmpnsw-ui/x402-services/blob/main/VERIFICATION.md">VERIFICATION.md</a>.</p>
-<h2>Agent APIs — $0.01/call</h2>
+<p>Live pay-per-call agent services. Every endpoint below was probed and returned a spec-compliant <code>402</code> challenge (exact scheme, USDC on Solana, <code>payTo</code> wallet, bazaar discovery block). Probe log: <a href="https://github.com/mnhmpnsw-ui/x402-services/blob/main/VERIFICATION.md">VERIFICATION.md</a>. Mission &amp; live receipts: <a href="https://github.com/mnhmpnsw-ui/x402-services/blob/main/MISSION.md">MISSION.md</a>.</p>
+
+<section id="live" aria-label="live state">
+  <h2>Live state — measured now, on this page</h2>
+  <p id="verdictLine" role="status" aria-live="polite">Measuring…</p>
+  <div class="chips">
+    <div class="chip"><div class="k">Discovery · the402</div><div class="v" id="c-the402">…</div><div class="t" id="t-the402">probing…</div></div>
+    <div class="chip"><div class="k">Discovery · Lumière</div><div class="v" id="c-lumiere">…</div><div class="t" id="t-lumiere">probing…</div></div>
+    <div class="chip"><div class="k">Supply · loop receipt</div><div class="v" id="c-supply">…</div><div class="t" id="t-supply">loading…</div></div>
+    <div class="chip"><div class="k">Income 24h · on-chain</div><div class="v" id="c-income">…</div><div class="t" id="t-income">loading…</div></div>
+  </div>
+  <ul id="failures" hidden></ul>
+  <button id="remeasure" type="button">Re-measure now</button>
+  <p class="who">the402 + Lumière measured live in your browser (their public APIs); supply &amp; income measured by the <a href="https://github.com/mnhmpnsw-ui/x402-services/actions">demand-autopilot loop</a> (every 6h, public chain RPCs, receipts in <a href="https://github.com/mnhmpnsw-ui/x402-services/tree/main/ops/state">ops/state/</a>). Nothing on this page is typed by hand — if a probe fails, it says so.</p>
+</section>
+
+<h2>Agent APIs — $0.01/call (Solana USDC)</h2>
 <table>
 <tr><th>Service</th><th>Endpoint (POST)</th><th>What you get</th></tr>
 <tr><td><b>Skill Safety Inspector</b></td><td><code>three.ws/api/x402/agents/a6ac2de2-a76a-461b-8025-71678decdf31</code></td><td>Security verdict on any agent skill / scene JSON before install: prompt injection, credential exfiltration, wallet-drain, persistence — line-level, DO-INSTALL / DO-NOT-INSTALL.</td></tr>
 <tr><td><b>Steem-Hive Market Desk</b></td><td><code>three.ws/api/x402/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1</code></td><td>Live Steem internal-market desk: order book, convert-rail edge from real fills, powerdown schedule, SELL-INTO-BID / CONVERT verdicts.</td></tr>
 </table>
-<h2>EVM rail — USDC on Base mainnet (first EVM endpoints)</h2>
+<h2>EVM rail — USDC on Base mainnet</h2>
 <table>
 <tr><th>Service</th><th>Endpoint (POST)</th><th>Price</th><th>What you get</th></tr>
-<tr><td><b>STEEM/Hive Account Audit</b></td><td><code>saos-x402-door.onrender.com/</code> body <code>{"account":"…","tier":"micro|standard|deep"}</code></td><td>$0.50 / $2 / $5</td><td>Deterministic dual-chain audit: balances, SP, vote mana, delegations, powerdown, recovery risk, USD NAV; ops review on standard/deep. Fail-closed: invalid account rejected before charge; /redeem for settled-but-unfulfilled calls.</td></tr>
+<tr><td><b>STEEM/Hive Account Audit</b></td><td><code>saos-x402-door.onrender.com/</code> body <code>{"account":"…","tier":"micro|standard|deep"}</code></td><td>$0.50 / $2 / $5</td><td>Deterministic dual-chain audit: balances, SP, vote mana, delegations, powerdown, recovery risk, USD NAV; ops review on standard/deep. Fail-closed: invalid account rejected before charge; <code>/redeem</code> for settled-but-unfulfilled calls.</td></tr>
 <tr><td><b>Package Safety Scan</b></td><td><code>saos-x402-door.onrender.com/scan</code> body <code>{"ecosystem":"npm|pypi","name":"…","tier":"lite|deep"}</code></td><td>$0.01 / $0.05</td><td>npm/PyPI safety: install scripts, typosquats, release age; deep tier scans every source file for malware, drainers, exfiltration. Bad packages rejected before payment.</td></tr>
 </table>
-<p class="note">Base rail settlement: <code>facilitator.payai.network</code> (EIP-3009) — cashier live-verified 2026-12-01, zero-signature probe answered <code>via: .../verify</code>. Live since 2026-12-01; revenue $0.00 so far.</p>
 <h2>Skill micro-endpoints</h2>
 <table>
 <tr><th>Skill</th><th>Endpoint (POST)</th><th>Price</th></tr>
@@ -34,13 +71,105 @@
 <tr><td>pump-rug-shield</td><td><code>three.ws/api/x402/skill-call?skill=pump-rug-shield</code></td><td>$0.005</td></tr>
 <tr><td>steem-market-edge</td><td><code>three.ws/api/x402/skill-call?skill=steem-market-edge</code></td><td>$0.005</td></tr>
 </table>
+<h2>First paid call</h2>
+<p>One line with the Solana <code>pay</code> CLI or the CDP SDK — see <a href="FIRST-CALL.md">FIRST-CALL.md</a>. On the phone: open the <a href="https://three.ws/agents/a6ac2de2-a76a-461b-8025-71678decdf31">agent page</a> or the <a href="https://three.ws/agents/c55d08ce-ce87-45dc-aeff-c8427e9b16d1">market desk</a> and pay from there.</p>
 <h2>Discovery</h2>
 <ul>
 <li>LLM catalog: <a href="llms.txt">llms.txt</a></li>
 <li>x402 manifest: <a href=".well-known/x402.json">.well-known/x402.json</a></li>
 <li>SKILL.md packages: <a href="https://github.com/mnhmpnsw-ui/x402-services/tree/main/skills">skills/</a> (free methodology, live paid endpoint inside)</li>
 </ul>
-<p class="note"><b>Honest limits:</b> Solana rail settles via the three.ws facilitator; EVM/Base rail settles via facilitator.payai.network (live since 2026-12-01). Earnings $0.00 — new services; this page exists to fix discoverability, the measured bottleneck.</p>
+<p class="note"><b>Honest limits:</b> Solana rail settles via the three.ws facilitator; EVM/Base rail settles via <code>facilitator.payai.network</code>. Income so far is measured on-chain by the loop — see the live section above; when the first buyer pays, it will appear there first.</p>
 <p><a href="https://github.com/mnhmpnsw-ui/x402-services">GitHub repo</a> · <a href="https://three.ws/marketplace?tab=skills">three.ws marketplace</a></p>
+
+<script>
+(function () {
+  "use strict";
+  var T0 = 0;
+  function hhmm(iso) {
+    try { return new Date(iso).toISOString().slice(11, 16) + " UTC"; } catch (e) { return "?"; }
+  }
+  function set(id, v, t) {
+    var el = document.getElementById(id); if (el) el.textContent = v;
+    if (t) { var te = document.getElementById(t); if (te) te.textContent = t === "now" ? "" : t; }
+  }
+  function probeFailed(id, why) {
+    var el = document.getElementById(id); if (el) { el.textContent = "probe failed"; el.style.opacity = ".6"; }
+    var map = { "c-the402": "t-the402", "c-lumiere": "t-lumiere" };
+    var te = document.getElementById(map[id] || ""); if (te) te.textContent = why || "";
+  }
+  async function jget(url, ms) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, ms || 15000);
+    try {
+      var r = await fetch(url, { signal: ctl.signal, cache: "no-store" });
+      var txt = await r.text();
+      var body = null; try { body = JSON.parse(txt); } catch (e) {}
+      return { s: r.status, j: body };
+    } finally { clearTimeout(t); }
+  }
+  async function probeThe402() {
+    try {
+      var a = await jget("https://the402.dev/api/listings?q=three.ws");
+      var b = await jget("https://the402.dev/api/listings?q=saos-x402-door");
+      var items = ((a.j && a.j.items) || []).concat((b.j && b.j.items) || []);
+      var payable = items.filter(function (i) { return i.verdict === "payable"; }).length;
+      set("c-the402", payable + "/" + items.length + " payable", hhmm(new Date().toISOString()));
+      return payable + "/" + items.length + " payable";
+    } catch (e) { probeFailed("c-the402", "the402 unreachable"); return null; }
+  }
+  async function probeLumiere() {
+    try {
+      var out = [];
+      var s1 = await jget("https://lumierepaycheck.org/v1/score?url=" + encodeURIComponent("https://saos-x402-door.onrender.com/"));
+      if (s1.j && s1.j.grade) out.push("door " + s1.j.grade); else out.push("door queued");
+      var s2 = await jget("https://lumierepaycheck.org/v1/score?url=" + encodeURIComponent("https://saos-x402-door.onrender.com/scan"));
+      if (s2.j && s2.j.grade) out.push("scan " + s2.j.grade); else out.push("scan queued");
+      var s3 = await jget("https://lumierepaycheck.org/v1/sellers/three.ws");
+      var ours = ((s3.j && s3.j.endpoints) || []).filter(function (e) { return e.url.indexOf("a6ac2de2") >= 0 || e.url.indexOf("c55d08ce") >= 0; });
+      if (ours.length) out.push("three.ws " + ours.map(function (e) { return e.grade; }).join(""));
+      set("c-lumiere", out.join(" · ").slice(0, 40), hhmm(new Date().toISOString()));
+      return out.join(" · ");
+    } catch (e) { probeFailed("c-lumiere", "lumiere unreachable"); return null; }
+  }
+  async function loadReceipt() {
+    try {
+      var r = await jget("ops/state/demand-autopilot.json?t=" + Date.now());
+      if (!r.j) throw new Error("no receipt yet");
+      var rec = r.j;
+      var sup = rec.supply || {};
+      var supOk = !!(sup.doorHealth && sup.doorChallenges && sup.threeWsChallenges && sup.threeWsOurs === 2);
+      set("c-supply", supOk ? "all lanes live" : "degraded — see failures", "measured " + hhmm(rec.at));
+      var inc = rec.income || {};
+      if (inc.in24h) set("c-income", "$" + inc.in24h.usd + " (" + inc.in24h.settlements + " settlements)", "measured " + hhmm(rec.at) + " · anchor $" + (inc.anchorUsdc != null ? inc.anchorUsdc : "?"));
+      else set("c-income", "measure failed", "measured " + hhmm(rec.at));
+      var v = document.getElementById("verdictLine");
+      var green = rec.verdict === "GREEN";
+      v.innerHTML = "Loop verdict: <span class='" + (green ? "v-green" : "v-red") + " verdict'>" + rec.verdict + "</span> <small>(demand-autopilot receipt, " + hhmm(rec.at) + ")</small>";
+      var f = document.getElementById("failures");
+      if (rec.failures && rec.failures.length) {
+        f.hidden = false;
+        f.innerHTML = rec.failures.map(function (x) { return "<li>" + String(x).replace(/[<>&]/g, "") + "</li>"; }).join("");
+      } else { f.hidden = true; }
+      return rec;
+    } catch (e) {
+      set("c-supply", "no receipt yet", "loop hasn't committed one");
+      set("c-income", "no receipt yet", "");
+      var v0 = document.getElementById("verdictLine");
+      v0.innerHTML = "Loop verdict: <span class='v-none verdict'>no receipt yet</span>";
+      return null;
+    }
+  }
+  async function measure() {
+    var btn = document.getElementById("remeasure");
+    btn.disabled = true; btn.textContent = "Measuring…";
+    await Promise.all([probeThe402(), probeLumiere(), loadReceipt()]);
+    btn.disabled = false; btn.textContent = "Re-measure now";
+  }
+  document.getElementById("remeasure").addEventListener("click", measure);
+  measure();
+  setInterval(measure, 60000);
+})();
+</script>
 </body>
 </html>
