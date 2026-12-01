@@ -1,6 +1,6 @@
 {
- "at": "2026-12-01T14:27:47.583Z",
- "verdict": "REDx2",
+ "at": "2026-12-01T14:30:49.463Z",
+ "verdict": "REDx1",
  "supply": {
   "doorHealth": true,
   "doorChallenges": true,
@@ -18,7 +18,7 @@
      "C/caution"
     ]
    },
-   "door": "queued",
+   "door": "?/insufficient_data",
    "doorScan": "queued"
   },
   "the402": {
@@ -41,7 +41,6 @@
   }
  },
  "failures": [
-  "lumiere door: intake queued (this run re-queued; joins catalog within ~10min)",
   "lumiere doorScan: intake queued (this run re-queued; joins catalog within ~10min)"
  ]
 }
