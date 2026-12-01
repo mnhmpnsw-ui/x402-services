@@ -1,0 +1,21 @@
+[
+{"at_probe": "blocktrades-coins", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+,
+{"at_probe": "blocktrades-pairs-steem", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+,
+{"at_probe": "blocktrades-steem-usdc-base", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+,
+{"at_probe": "changeangel", "verdict": "REACHABLE-NO-STEEM", "detail": "error code: 525"}
+,
+{"at_probe": "simpleswap", "verdict": "STEEM-MENTIONED", "detail": "{\"message\":\"Cannot GET /v1/get_pairs?fixed=false&currency_from=steem\",\"error\":\"Not Found\",\"meta\":{},\"statusCode\":404,\"traceId\":\"9408a6c767dc7b8611289fc573b8d60a\"}"}
+,
+{"at_probe": "stealthex", "verdict": "REACHABLE-NO-STEEM", "detail": "404 Not Found"}
+,
+{"at_probe": "trocador", "verdict": "REACHABLE-NO-STEEM", "detail": "<!DOCTYPE html>\n\n\n\n\n\n<html lang=\"en\">\n\n<head>\n  <meta charset=\"utf-8\">\n  <style>\n    .horizontalscroll{\n      white-space: nowrap;\n      overflow-x: auto;\n      -webkit-overflow-scrolling: touch;\n      -ms-overflow-style: -ms-autohiding-scrollbar;\n    }\n    .horizontalscroll::-webkit-scrollbar {\n      display: none; \n    }\n    .menudivider{\n      width:0px;\n      border-left: 1px solid rgb(80, 80,"}
+,
+{"at_probe": "coingecko-steem-markets", "verdict": "REACHABLE-NO-STEEM", "detail": "{\"error\":\"Incorrect path. Please check https://docs.coingecko.com/\"}"}
+,
+{"at_probe": "coinpaprika-steem", "verdict": "STEEM-MENTIONED", "detail": "{\"id\":\"steem-steem\",\"name\":\"Steem\",\"symbol\":\"STEEM\",\"rank\":469,\"total_supply\":564465885,\"max_supply\":0,\"beta_value\":0.848381,\"first_data_at\":\"2016-04-18T00:00:00Z\",\"last_updated\":\"2026-12-01T08:55:05Z\",\"quotes\":{\"USD\":{\"price\":0.04414061318634267,\"volume_24h\":2525793.772041592,\"volume_24h_change_24h\":8.329999923706055,\"market_cap\":24915895,\"market_cap_change_24h\":2.059999942779541,\"percent_change_"}
+,
+{"at_probe": "blocktrades-info-steem", "verdict": "TLS-REFUSED", "detail": "curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error"}
+]
