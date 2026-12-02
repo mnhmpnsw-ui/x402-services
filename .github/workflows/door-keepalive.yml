@@ -1,0 +1,32 @@
+# door-keepalive.yml — הדלת על Render חינם נרדמת אחרי 15 דק' ללא בקשות נכנסות.
+# לולאה מקומית בסנדבוקס מתה עם כל מיחזור — גם כאן, הלופ חי בתוך הגיט.
+# ריפו ציבורי = דקות Actions בלתי-מוגבלות. כל ~7 דק': בקשת /health (הזולה ביותר)
+# מאפסת את מונה ההרדמה של Render — הדלת זמינה לקונה בכל רגע, בלי cold-start של ~דקה.
+# אם בכל זאת cold-start: ניסיון חוזר אחרי 30 שנ' — ירוק רק אם הדלת ענתה.
+# אפס מפתחות. אפס קבלות-גיט (היסטוריית הריצות עצמה = הראיה, בדיקה בכל רגע).
+name: door-keepalive
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/7 * * * *"
+permissions: {}
+concurrency:
+  group: door-keepalive
+  cancel-in-progress: false
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Ping door /health (prevents Render free spin-down)
+        run: |
+          hit() { curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$1"; }
+          c1=$(hit https://saos-x402-door.onrender.com/health)
+          echo "health: $c1"
+          if [ "$c1" != "200" ]; then
+            echo "::warning::health=$c1 — possible cold start, retrying in 30s"
+            sleep 30
+            c2=$(hit https://saos-x402-door.onrender.com/health)
+            echo "health-retry: $c2"
+            [ "$c2" = "200" ] || exit 1
+          fi
