@@ -1,24 +1,37 @@
 # door-keepalive.yml — הדלת על Render חינם נרדמת אחרי 15 דק' ללא בקשות נכנסות.
-# לולאה מקומית בסנדבוקס מתה עם כל מיחזור — גם כאן, הלופ חי בתוך הגיט.
-# ריפו ציבורי = דקות Actions בלתי-מוגבלות. כל ~7 דק': בקשת /health (הזולה ביותר)
-# מאפסת את מונה ההרדמה של Render — הדלת זמינה לקונה בכל רגע, בלי cold-start של ~דקה.
-# אם בכל זאת cold-start: ניסיון חוזר אחרי 30 שנ' — ירוק רק אם הדלת ענתה.
-# אפס מפתחות. אפס קבלות-גיט (היסטוריית הריצות עצמה = הראיה, בדיקה בכל רגע).
+#
+# גילוי מהביקורת (02.12): cron מתוזמן של GitHub מתעכב באופן שיטתי ב-~2.5 שעות
+# (מדידה: bridge-probe cron 00:23→רץ 02:46, 06:23→08:58; demand-autopilot 12:53→15:05).
+# "*/7 דק'" שמגיע פעם בשעתיים לא מונע הרדמה — ההבטחה "הדלת תמיד ערה" לא התקיימה.
+#
+# לכן: שרשרת. כל ריצה מזניקה את הבאה ב-workflow_dispatch — אירוע dispatch לא
+# עובר בתור ה-cron העמוס ומתחיל בתוך שניות. הריצה חיה ~5 דק' (ping, המתנה 4 דק',
+# ping) ואז מזניקה את החוליה הבאה. מחזור ~5 דק' — בטווח בטוח מתחת ל-15 דק' של Render.
+#
+# מנע-כפילוּת: כל חוליה מזניקה את הבאה רק אם היא הריצה החדשה ביותר של ה-workflow
+# (לפי created_at). שרשרות מקבילות (מ-cron שנפל בטעות בתוך השרשרת) מתכנסות לאחת —
+# החוליה הצעירה ממשיכה, האחרות שותקות.
+#
+# רשת-תחייה: ה-cron (*/7) נשאר — גם אם GitHub מעכב אותו בשעות, כל הפעלה שלו
+# בודקת ומזניקה שרשרת חדשה אם הקודמת מתה. גם workflow_dispatch ידני עושה זאת.
+# אפס מפתחות חיצוניים — רק actions:write להזנקה עצמית עם ה-GITHUB_TOKEN של הריצה.
+# היסטוריית הריצות עצמה = הראיה שהדלת ערה בכל רגע.
 name: door-keepalive
 on:
   workflow_dispatch:
   schedule:
     - cron: "*/7 * * * *"
-permissions: {}
+permissions:
+  actions: write
 concurrency:
   group: door-keepalive
   cancel-in-progress: false
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 9
     steps:
-      - name: Ping door /health (prevents Render free spin-down)
+      - name: Ping door /health (start of link)
         run: |
           hit() { curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$1"; }
           c1=$(hit https://saos-x402-door.onrender.com/health)
@@ -30,3 +43,39 @@ jobs:
             echo "health-retry: $c2"
             [ "$c2" = "200" ] || exit 1
           fi
+      - name: Hold 4 min (cycle ~5 min, well under Render's 15-min sleep)
+        run: sleep 240
+      - name: Ping door /health (end of link — resets the sleep timer)
+        run: |
+          hit() { curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$1"; }
+          c1=$(hit https://saos-x402-door.onrender.com/health)
+          echo "health: $c1"
+          if [ "$c1" != "200" ]; then
+            sleep 30
+            c2=$(hit https://saos-x402-door.onrender.com/health)
+            echo "health-retry: $c2"
+            [ "$c2" = "200" ] || exit 1
+          fi
+      - name: Chain next link (dispatch is not cron-delayed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          WF="door-keepalive.yml"
+          NEWEST=$(gh api "repos/$REPO/actions/workflows/$WF/runs?per_page=10" \
+            --jq 'sort_by(.created_at) | last | .id' 2>/dev/null || echo "")
+          echo "newest run id: $NEWEST (self: $GITHUB_RUN_ID)"
+          if [ -n "$NEWEST" ] && [ "$NEWEST" != "$GITHUB_RUN_ID" ]; then
+            echo "a younger link exists — it carries the chain; staying silent (converges to one chain)"
+            exit 0
+          fi
+          for i in 1 2 3; do
+            if gh api "repos/$REPO/actions/workflows/$WF/dispatches" -f ref=main >/dev/null 2>&1; then
+              echo "next link dispatched (attempt $i)"
+              exit 0
+            fi
+            echo "dispatch attempt $i failed; retry in 15s"
+            sleep 15
+          done
+          echo "::warning::dispatch failed — cron resurrection (*/7, possibly delayed) will revive the chain"
+          exit 0
