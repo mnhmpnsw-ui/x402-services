@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-02T15:05:15.889Z",
+ "verdict": "REDx1",
+ "supply": {
+  "doorHealth": true,
+  "doorChallenges": true,
+  "doorManifest": true,
+  "threeWsLibrary": true,
+  "threeWsOurs": 2,
+  "threeWsChallenges": true
+ },
+ "listings": {
+  "lumiere": {
+   "threeWs": {
+    "listed": 2,
+    "grades": [
+     "C/caution",
+     "C/caution"
+    ]
+   },
+   "door": "C/caution",
+   "doorScan": "C/caution"
+  },
+  "the402": {
+   "total": 4,
+   "payable": 4
+  },
+  "true402": true
+ },
+ "income": {
+  "anchorUsdc": 0.000011,
+  "in24h": null,
+  "solana": {
+   "v1Usdc": 0,
+   "v2Usdc": 0
+  }
+ },
+ "failures": [
+  "income scan: Error: https://base.publicnode.com -> block range extends beyond current head block: requested 65167"
+ ]
+}
