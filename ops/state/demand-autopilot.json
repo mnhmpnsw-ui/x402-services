@@ -1,6 +1,6 @@
 {
- "at": "2026-12-02T15:05:15.889Z",
- "verdict": "REDx1",
+ "at": "2026-12-02T16:55:01.748Z",
+ "verdict": "GREEN",
  "supply": {
   "doorHealth": true,
   "doorChallenges": true,
@@ -29,13 +29,17 @@
  },
  "income": {
   "anchorUsdc": 0.000011,
-  "in24h": null,
+  "in24h": {
+   "settlements": 0,
+   "usd": 0,
+   "windowBlocks": 43200,
+   "chunks": 9,
+   "node": "https://base.publicnode.com"
+  },
   "solana": {
    "v1Usdc": 0,
    "v2Usdc": 0
   }
  },
- "failures": [
-  "income scan: Error: https://base.publicnode.com -> block range extends beyond current head block: requested 65167"
- ]
+ "failures": []
 }
