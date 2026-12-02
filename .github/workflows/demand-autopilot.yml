@@ -4,6 +4,8 @@
 # ודוחף אותה ל-main. הקבלה מוגשת לאפליקציית-הטלפון (GitHub Pages) — המצב תמיד נמדד, לעולם לא מיושן.
 # RED = ריצה אדומה בפועל — סיגנל אמיתי, לא צביעה ירוקה. הקבלה נשמרת בכל מקרה.
 # אפס מפתחות: המדידה כולה מ-API-ים ציבוריים (השרשרת היא האמת היחידה).
+# 02.12 ביקורת: אירועי push מפעילים גם את bridge-probe (אין לו מסנן נתיבים) —
+# שני הכותבים ממהרים ל-main בו-זמנית והדחיפה נדחית. rebase + ניסיון חוזר ×3 סוגר את המרוץ.
 name: demand-autopilot
 on:
   workflow_dispatch:
@@ -38,4 +40,14 @@ jobs:
           fi
           VERDICT=$(python3 -c "import json;print(json.load(open('ops/state/demand-autopilot.json'))['verdict'])" 2>/dev/null || echo "unknown")
           git commit -m "demand-autopilot: ${VERDICT} receipt $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
-          git push
+          for i in 1 2 3; do
+            if git push; then
+              echo "receipt pushed"
+              exit 0
+            fi
+            echo "push rejected (race with parallel writer), rebasing — attempt $i"
+            git pull --rebase --autostash origin main
+            sleep $((i * 5))
+          done
+          echo "::warning::receipt push failed after 3 rebased attempts"
+          exit 1
