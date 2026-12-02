@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-02T13:22:10.771Z",
+ "verdict": "GREEN",
+ "supply": {
+  "doorHealth": true,
+  "doorChallenges": true,
+  "doorManifest": true,
+  "threeWsLibrary": true,
+  "threeWsOurs": 2,
+  "threeWsChallenges": true
+ },
+ "listings": {
+  "lumiere": {
+   "threeWs": {
+    "listed": 2,
+    "grades": [
+     "C/caution",
+     "C/caution"
+    ]
+   },
+   "door": "C/caution",
+   "doorScan": "?/insufficient_data"
+  },
+  "the402": {
+   "total": 4,
+   "payable": 4
+  },
+  "true402": true
+ },
+ "income": {
+  "anchorUsdc": 0.000011,
+  "in24h": {
+   "settlements": 0,
+   "usd": 0,
+   "windowBlocks": 43200,
+   "chunks": 9
+  },
+  "solana": {
+   "v1Usdc": 0,
+   "v2Usdc": 0
+  }
+ },
+ "failures": []
+}
