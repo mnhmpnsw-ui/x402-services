@@ -78,3 +78,18 @@ curl -i -X POST https://saos-x402-door.onrender.com/ \
 Standard x402 v1/v2 EVM clients work unmodified. Fail-closed law: an invalid account is
 rejected BEFORE settlement (the payer is never charged); a settled-but-unfulfilled call is
 redeemable at `POST /redeem {"txid","account"}` — the settlement is re-verified on-chain.
+
+## The owner's own first paid call — automated, on the door (Base USDC)
+
+The EVM rail (the door on Render) now has a dedicated automated buyer for exactly this
+moment: `ops/e2e-pay-test.mjs` + the `e2e-pay` workflow (hourly). The buyer wallet
+`0x7f9b71aad68992e0b292908629567fc6b201210e` is sealed in vault-home (GEN-3, P2/iter200000)
+and mirrored as the write-only Actions secret `X402_BUYER_KEY`. Fund it with **0.02 USDC on
+Base** and the next hourly round does the rest, unattended: signs EIP-3009
+`transferWithAuthorization`, pays the door's `/scan` lite tier ($0.01), verifies the
+settlement on-chain (USDC `Transfer` event to ANCHOR) and commits the receipt to
+`ops/state/e2e-pay.json`. Fires once — a SUCCESS receipt makes every later round a no-op.
+
+The deposit address (the only missing atom — everything else is live):
+
+    0x7f9b71aad68992e0b292908629567fc6b201210e   (Base, chainId 8453, USDC)

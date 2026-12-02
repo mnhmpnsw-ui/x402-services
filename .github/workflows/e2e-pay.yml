@@ -1,0 +1,55 @@
+# e2e-pay.yml — the owner's first paid call, automated end-to-end.
+# The buyer wallet (0x7f9b71aad68992e0b292908629567fc6b201210e, Base EVM) is sealed in
+# vault-home/custody-intake (GEN-3: P2/iter200000, roundtrip-verified at seal time) and
+# mirrored as the write-only Actions secret X402_BUYER_KEY. Bounded blast radius: hot
+# test wallet only — never hold more than the $0.01 test amount plus margin.
+# The moment the wallet holds >= 10000 USDC units ($0.01), the next hourly round pays
+# the door's POST /scan ($0.01 lite tier) with a signed EIP-3009 transferWithAuthorization
+# and verifies the settlement ON-CHAIN (USDC Transfer event buyer -> ANCHOR).
+# Fires ONCE: a SUCCESS receipt makes every later round a no-op.
+# Honest states only: SUCCESS | AWAITING-FUNDING | ALREADY-DONE | FAILED.
+name: e2e-pay
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *" # hourly, offset from bridge-probe (:23) and demand-autopilot (:53)
+permissions:
+  contents: write
+concurrency:
+  group: e2e-pay
+  cancel-in-progress: false
+jobs:
+  pay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: E2E pay-test (selftest, then fire once when funded)
+        env:
+          X402_BUYER_KEY: ${{ secrets.X402_BUYER_KEY }}
+        run: |
+          node ops/e2e-pay-test.mjs --selftest
+          node ops/e2e-pay-test.mjs
+      - name: Commit receipt (always)
+        if: always()
+        run: |
+          git config user.name "e2e-pay"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/state/
+          if git diff --cached --quiet; then
+            echo "no receipt changes"
+            exit 0
+          fi
+          V=$(python3 -c "import json;print(json.load(open('ops/state/e2e-pay.json'))['verdict'])" 2>/dev/null || echo unknown)
+          git commit -m "e2e-pay: ${V} receipt $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          for i in 1 2 3; do
+            if git push; then
+              echo "receipt pushed"
+              exit 0
+            fi
+            echo "push rejected (race with parallel writer), rebasing — attempt $i"
+            git pull --rebase --autostash origin main
+            sleep $((i * 5))
+          done
+          echo "::warning::receipt push failed after 3 rebased attempts"
+          exit 1
