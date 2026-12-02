@@ -16,7 +16,11 @@ const SOL_V2 = "8i4o24yKQQZ5FvJr1kKoXy351vqns9dGWwziZqfHcyfN";
 const USDC_SOL_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const OUR_AGENTS = ["a6ac2de2-a76a-461b-8025-71678decdf31", "c55d08ce-ce87-45dc-aeff-c8427e9b16d1"];
 const TRUE402 = "https://true402.dev/api/v1/services/a2981587-62e9-4925-8fd2-954c52ecf799";
-const BASE_RPCS = ["https://mainnet.base.org", "https://base.publicnode.com"];
+// 02.12 ביקורת: ה-head נקרא מצומת אחד וה-getLogs נשלח לצומת אחר — פערי סנכרון
+// בין-צמתיים גרמו ל-"beyond head" פנטומי (בלוק ~65,167,XXX נחתך ל"65167").
+// עכשיו: 4 צמתים, הסריקה כולה מצומת יחיד, ניסיון חוזר עם חידוש-head וקיצוץ,
+// הודעות שגיאה מלאות (160 תווים — לא 60).
+const BASE_RPCS = ["https://mainnet.base.org", "https://base.publicnode.com", "https://base.drpc.org", "https://base.meowrpc.com"];
 
 const failures = [];
 const fail = (m) => { failures.push(m); console.log("  X " + m); };
@@ -33,14 +37,27 @@ const j = async (url, ms = 15000, init) => {
 };
 const post = (url, body, ms) => j(url, ms, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-async function baseRpc(method, params, ms = 20000) {
+const hexToNum = (v) => (typeof v === "string" ? parseInt(v, 16) : Number(v));
+
+async function rpcCall(url, method, params, ms = 20000, tries = 2) {
   let lastErr = null;
-  for (const url of BASE_RPCS) {
+  for (let t = 0; t < tries; t++) {
     try {
       const r = await post(url, { jsonrpc: "2.0", id: 1, method, params }, ms);
       if (r.j?.result !== undefined && r.j?.result !== null) return r.j.result;
-      lastErr = url + " -> " + (r.j?.error?.message ?? r.txt?.slice(0, 60) ?? "no-result");
-    } catch (e) { lastErr = url + " -> " + String(e?.message ?? e).slice(0, 60); }
+      lastErr = String(r.j?.error?.message ?? r.txt ?? "no-result").slice(0, 160);
+    } catch (e) { lastErr = String(e?.message ?? e).slice(0, 160); }
+    if (t < tries - 1) await new Promise(res => setTimeout(res, 700 * (t + 1)));
+  }
+  throw new Error(url + " -> " + lastErr);
+}
+
+// קריאת מצב בודדת (balance וכו') — כל צומת שיענה בסדר
+async function baseCall(method, params, ms = 20000) {
+  let lastErr = null;
+  for (const url of BASE_RPCS) {
+    try { return await rpcCall(url, method, params, ms); }
+    catch (e) { lastErr = String(e?.message ?? e); }
   }
   throw new Error(lastErr ?? "all-rpcs-failed");
 }
@@ -131,28 +148,50 @@ for (const p of ["/", "/scan"]) {
 // ---------- income on-chain ----------
 console.log("[income/on-chain]");
 try {
-  const bal = await baseRpc("eth_call", [{ to: USDC_BASE, data: "0x70a08231" + ANCHOR.slice(2).padStart(64, "0") }, "latest"]);
+  const bal = await baseCall("eth_call", [{ to: USDC_BASE, data: "0x70a08231" + ANCHOR.slice(2).padStart(64, "0") }, "latest"]);
   receipt.income.anchorUsdc = Number(BigInt(bal)) / 1e6;
   ok("ANCHOR USDC: " + receipt.income.anchorUsdc);
 } catch (e) { fail("ANCHOR balance: " + String(e).slice(0, 100)); receipt.income.anchorUsdc = null; }
 
 try {
-  const head = parseInt(await baseRpc("eth_blockNumber", []), 16);
-  const fromN = Math.max(0, head - 43200);
-  let settlements = 0, usd = 0, chunks = 0;
-  const CH = 4999;
-  for (let f = fromN; f < head; f += CH + 1) {
-    const logs = await baseRpc("eth_getLogs", [{
-      fromBlock: "0x" + f.toString(16), toBlock: "0x" + Math.min(f + CH, head).toString(16),
-      address: USDC_BASE,
-      topics: [TRANSFER_TOPIC, null, "0x000000000000000000000000" + ANCHOR.slice(2)],
-    }], 25000);
-    chunks++;
-    for (const l of logs ?? []) { const v = Number(BigInt(l.data)) / 1e6; if (v > 0) { settlements++; usd += v; } }
+  // סריקת יומנים מצומת יחיד: ה-head וכל הצ'אנקים מאותה נקודת אמת. אם הצומת
+  // מפגר/מתנתק — מעבר לצומת הבא והתחלה מחדש (חלון 24h נקי מעיוותי בין-צמתי).
+  const scanOn = async (url) => {
+    const head = hexToNum(await rpcCall(url, "eth_blockNumber", [], 15000));
+    if (!Number.isFinite(head) || head <= 0) throw new Error(url + " -> bad head");
+    const fromN = Math.max(0, head - 43200);
+    const CH = 4999;
+    let settlements = 0, usd = 0, chunks = 0;
+    for (let f = fromN; f < head; f += CH + 1) {
+      const req = (from, to) => rpcCall(url, "eth_getLogs", [{
+        fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16),
+        address: USDC_BASE,
+        topics: [TRANSFER_TOPIC, null, "0x000000000000000000000000" + ANCHOR.slice(2)],
+      }], 25000);
+      let to = Math.min(f + CH, head);
+      let logs;
+      try { logs = await req(f, to); }
+      catch (e) {
+        // ה-head של הצומת זז (עומס/reorg) — חידוש head, קיצוץ לפי המציאות, ניסיון אחרון
+        const fresh = hexToNum(await rpcCall(url, "eth_blockNumber", [], 15000));
+        if (!Number.isFinite(fresh) || fresh <= f) throw new Error(url + " -> head collapsed below window: " + fresh);
+        to = Math.min(to, fresh - 1);
+        logs = await req(f, to);
+      }
+      chunks++;
+      for (const l of logs ?? []) { const v = Number(BigInt(l.data)) / 1e6; if (v > 0) { settlements++; usd += v; } }
+    }
+    return { settlements, usd: Math.round(usd * 1e6) / 1e6, windowBlocks: head - fromN, chunks, node: url };
+  };
+  let res = null, lastErr = null;
+  for (const url of BASE_RPCS) {
+    try { res = await scanOn(url); break; }
+    catch (e) { lastErr = String(e?.message ?? e); console.log("  ! node failed, switching: " + lastErr.slice(0, 130)); }
   }
-  receipt.income.in24h = { settlements, usd: Math.round(usd * 1e6) / 1e6, windowBlocks: head - fromN, chunks };
-  ok("income 24h: " + settlements + " settlements, $" + usd + " (" + chunks + " chunks)");
-} catch (e) { fail("income scan: " + String(e).slice(0, 100)); receipt.income.in24h = null; }
+  if (!res) throw new Error(lastErr ?? "all nodes failed");
+  receipt.income.in24h = { settlements: res.settlements, usd: res.usd, windowBlocks: res.windowBlocks, chunks: res.chunks, node: res.node };
+  ok("income 24h: " + res.settlements + " settlements, $" + res.usd + " (" + res.chunks + " chunks @ " + res.node.replace("https://", "") + ")");
+} catch (e) { fail("income scan: " + String(e).slice(0, 160)); receipt.income.in24h = null; }
 
 try {
   const solUsdc = async (addr) => {
