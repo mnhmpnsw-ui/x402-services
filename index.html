@@ -45,6 +45,7 @@ code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;wor
     <div class="chip"><div class="k">Discovery · Lumière</div><div class="v" id="c-lumiere">…</div><div class="t" id="t-lumiere">probing…</div></div>
     <div class="chip"><div class="k">Supply · loop receipt</div><div class="v" id="c-supply">…</div><div class="t" id="t-supply">loading…</div></div>
     <div class="chip"><div class="k">Income 24h · on-chain</div><div class="v" id="c-income">…</div><div class="t" id="t-income">loading…</div></div>
+    <div class="chip"><div class="k">E2E pay-test · owner lane</div><div class="v" id="c-e2e">…</div><div class="t" id="t-e2e">loading…</div></div>
   </div>
   <ul id="failures" hidden></ul>
   <button id="remeasure" type="button">Re-measure now</button>
@@ -160,10 +161,22 @@ code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;wor
       return null;
     }
   }
+  async function loadE2E() {
+    try {
+      var r = await jget("ops/state/e2e-pay.json?t=" + Date.now());
+      if (!r.j) throw new Error("no receipt yet");
+      var e = r.j;
+      var txt;
+      if (e.verdict === "SUCCESS" || e.verdict === "ALREADY-DONE") txt = "paid ✓ on-chain";
+      else if (e.verdict === "AWAITING-FUNDING") txt = "awaiting 0.02 USDC · " + String(e.buyer || "").slice(0, 10) + "…";
+      else txt = e.verdict;
+      set("c-e2e", txt, "e2e receipt " + hhmm(e.at));
+    } catch (err) { set("c-e2e", "no receipt yet", ""); }
+  }
   async function measure() {
     var btn = document.getElementById("remeasure");
     btn.disabled = true; btn.textContent = "Measuring…";
-    await Promise.all([probeThe402(), probeLumiere(), loadReceipt()]);
+    await Promise.all([probeThe402(), probeLumiere(), loadReceipt(), loadE2E()]);
     btn.disabled = false; btn.textContent = "Re-measure now";
   }
   document.getElementById("remeasure").addEventListener("click", measure);

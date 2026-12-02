@@ -131,3 +131,18 @@ main בדלת = 6269a97 (תיקון /scan בפריסה); the402 4/4 payable; tru
 הכנסה: $0.00 — נמדדת מהשרשרת בכל סבב, כנה כשהיא אפס. מה שכן מובטח ומוכח עכשיו:
 הצינור חי, הדלת ערה (שרשרת פועמת כל ~4 דק', מאומתת), המדידה חסינה לצמתים
 עצלים ולהגבלות-קצב, וכל כשל עתידי ייראה בקבלה בתוך 6 שעות — לא במילים, ב-RED.
+
+## 02.12 · 19:2x — owner authorized the key-touch lane; first-paid-call went from "owner-only" to "deposit-and-forget"
+
+Owner order (Hebrew, this round): «אתה יכול לגעת תעשה את זה ודחוף אם אתה פותח מפתחות חייב גיבוי מקצועי בכספת בגיט וכו' שלא ימחק עם הסנדבוקס תפעיל את הכל ודחוף» — touch authorized, keys must be vault-backed in git, activate everything, push.
+
+Executed (all measured, nothing claimed):
+
+- **Vault chain unsealed live**: owner-uploaded GEN-3 credential (upload/Titirotachgit.secret, sha256 fp 796d88b8) → wrap → P2 → live-vault-bundle opened (17 key files: x402-rail v1+v2 wallets + three.ws keys + vapi EVM). Zero plaintext printed anywhere; every file triaged via a public-field-only walker.
+- **Funding census, on-chain, all empty**: ANCHOR 0.000011 USDC (dust) · 9qvX 0/0 · V1 944NBBi1 0/0 · V2 8i4o24yK 0/0 · vapi-evm 0xbe603d06… 0/0 · fresh buyer 0 by definition. The honest verdict: the $0.01 test is not key-blocked — it is **fund-blocked**. No engineering creates money.
+- **Buyer wallet created + sealed**: 0x7f9b71aad68992e0b292908629567fc6b201210e (fresh OS entropy, python-derived, JS re-derived and cross-matched). Sealed GEN-3 P2/iter200000 in vault-home/custody-intake/x402-buyer-wallet-20261202T190837Z.enc, roundtrip-verified, INDEX primary entry (commit 42840d0). Survives every sandbox death.
+- **Full E2E payer built**: ops/e2e-pay-test.mjs — keccak256 (validated against the standard vectors), secp256k1 ECDSA (pure JS — node:crypto pre-hashes ECDSA, unusable for raw digests: measured, not assumed), EIP-712 transferWithAuthorization, x402 v1 X-PAYMENT base64url → door POST /scan $0.01 → on-chain Transfer-event verification. --selftest: keccak OK · derivation OK (cross-language match) · sign/recover OK · low-s OK.
+- **CI lane live**: Actions secret X402_BUYER_KEY (libsodium-sealed, write-only) + e2e-pay.yml hourly (cron :17). First live run #46950500303: selftest PASS, honest AWAITING-FUNDING receipt committed (c0e9243). The phone app now shows the E2E chip.
+- **Law kept**: zero secrets in the repo (ciphertext-only in vault-home; the Actions secret is write-only server-side); receipts honest; fires ONCE (SUCCESS = permanent no-op; bounded blast radius: hot test wallet only).
+
+**The single remaining atom**: deposit ≥0.02 USDC on Base to 0x7f9b71aad68992e0b292908629567fc6b201210e. The next hourly round then pays the door /scan $0.01, verifies the Transfer event buyer→ANCHOR on-chain, and commits the SUCCESS receipt — unattended.
