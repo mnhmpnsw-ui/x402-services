@@ -201,7 +201,7 @@ const boardSnapshot = (tasks, paid, honestPaid, freeSafe) => ({
 async function doClaim() {
   if (!taskId) throw new Error("BA_TASK_ID required for claim");
   const t = (await api(`/v1/tasks/${taskId}`)).task || {};
-  if ((t.bounty || t.bounty_amount != null) && isTrap(t)) throw new Error("REFUSED: paid task matches the trap pattern (spending authority / cashback). Claim blocked by law.");
+  if (isTrap(t)) throw new Error("REFUSED: task matches the trap pattern (spending authority / cashback / install). Claim blocked by law — free or paid.");
   const id = await ensureIdentity();
   await ensureWallet();
   const out = cliJson(["tasks", "claim", taskId]);
