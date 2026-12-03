@@ -1,0 +1,51 @@
+{
+ "at": "2026-12-03T12:38:55.796Z",
+ "payer": "0xDC643aCda53692DfEf9A123E15F757e90672Db6b",
+ "http": 200,
+ "door": "http://localhost:3011",
+ "network": "base-sepolia",
+ "usd": 0.01,
+ "product": "package-safety-scan lite (npm:left-pad)",
+ "body": {
+  "ok": true,
+  "verdict": "review",
+  "package": {
+   "ecosystem": "npm",
+   "name": "left-pad",
+   "version": "1.3.0",
+   "published": "2018-04-09T01:10:45.796Z",
+   "license": "WTFPL",
+   "repo": "git+ssh://git@github.com/stevemao/left-pad.git",
+   "versions": 15,
+   "maintainers": 2
+  },
+  "findings": [
+   {
+    "id": "deprecated",
+    "level": "warn",
+    "path": "(registry)",
+    "line": 0,
+    "why": "deprecated or yanked: use String.prototype.padStart()"
+   }
+  ],
+  "counts": {
+   "warn": 1
+  },
+  "archive": null,
+  "advice": "Install only after a human reads the listed findings.",
+  "tier": "lite",
+  "receipt": {
+   "txid": "0x20dbc429101f3df76433baf061203f263210ea25ef1cb10dcc59a2e908134a1c",
+   "network": "base-sepolia",
+   "usd": 0.01,
+   "payer": "0xDC643aCda53692DfEf9A123E15F757e90672Db6b",
+   "facilitator": "https://x402.org/facilitator",
+   "verifiedOnChain": true,
+   "request": "f8ff7a38b0c7253d"
+  }
+ },
+ "txid": "0x20dbc429101f3df76433baf061203f263210ea25ef1cb10dcc59a2e908134a1c",
+ "block": 66898333,
+ "verifiedOnChain": true,
+ "anchorUsdcAfter": "10000"
+}
