@@ -1,0 +1,26 @@
+{
+ "at": "2026-12-03T13:38:29.060Z",
+ "kind": "mainnet-preflight",
+ "payer": "0x7f9b71Aad68992E0b292908629567fC6b201210E",
+ "facilitator": "https://facilitator.payai.network",
+ "facilitatorHttp": 200,
+ "facilitatorBody": {
+  "isValid": false,
+  "invalidReason": "invalid_exact_evm_insufficient_balance",
+  "payer": "0x7f9b71Aad68992E0b292908629567fC6b201210E"
+ },
+ "verdict": "SIGNATURE-ACCEPTED-BALANCE-ONLY (facilitator rejected ONLY on payer balance — format+signature valid on mainnet)",
+ "signature": {
+  "scheme": "EIP-3009 transferWithAuthorization",
+  "domain": {
+   "name": "USD Coin",
+   "version": "2",
+   "chainId": 8453,
+   "verifyingContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  },
+  "value": "10000",
+  "payTo": "0x01Bd2879Cd9990Cb4B25cD6DE47f378Dc5D18B37",
+  "payerBalanceUsdc": 0
+ },
+ "note": "probe-only: verify without settle (0-balance payer; a settle would revert and waste facilitator gas). Once the buyer holds >=0.01 USDC the same signature+door path settles for real."
+}
