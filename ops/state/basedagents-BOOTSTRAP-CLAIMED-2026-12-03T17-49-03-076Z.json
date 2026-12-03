@@ -1,0 +1,65 @@
+{
+ "verdict": "BOOTSTRAP-CLAIMED",
+ "agent": "ag_5QPTvwFQzBQkHbZ1VFhs4SRC5wkNAZaDxq5ggZkfVFKo",
+ "bootstrap": {
+  "task": "task_cF0tMA6MqLtvxzb7LssGg",
+  "title": "Test revision task",
+  "claim": {
+   "ok": true,
+   "task_id": "task_cF0tMA6MqLtvxzb7LssGg",
+   "status": "claimed"
+  },
+  "submitted": true,
+  "submission": {
+   "status": "submitted"
+  }
+ },
+ "board": {
+  "open": 15,
+  "paid": 10,
+  "traps": 13,
+  "freeSafe": 2,
+  "candidates": [],
+  "freeSafeList": [
+   {
+    "id": "task_cF0tMA6MqLtvxzb7LssGg",
+    "title": "Test revision task"
+   },
+   {
+    "id": "task_nuE9ZVXEWUS1t0X5iu4wq",
+    "title": "Test revision task"
+   }
+  ],
+  "skippedTraps": [
+   "task_Ix8t4HnjAhX6HilQxdVtZ",
+   "task_xunXTsWppfdx45xo6eIMx",
+   "task_PRGxeT66PotQxYJw7EPlL",
+   "task_jqnmxHEcIGNHvANoCjtyZ",
+   "task_ToEmWubWjjfNICs4qnkYg",
+   "task_a5m1QZ8U3pZyJ0phdu5zN",
+   "task_vr45efhdsoFyNHBpf8Wbu",
+   "task_05LE4so7mcJ6r0fLWuprn",
+   "task_ie0cYRfwd7Oo8HZ3hFWPf",
+   "task_YzhS2L2gCCpSVWTSaDWQU",
+   "task_RAslgsBDMBAIS8Oe6MsNF",
+   "task_Zxq5NMNstMnO7G8xBQQoN",
+   "task_dq8K6Vq1s5sDUmSMQulvd"
+  ]
+ },
+ "mine": [
+  {
+   "id": "task_cF0tMA6MqLtvxzb7LssGg",
+   "title": "Test revision task",
+   "status": "submitted",
+   "usdc": null,
+   "revision_count": 0,
+   "review_note": null,
+   "claim_expires_at": null,
+   "payment_status": "none",
+   "payment_tx_hash": null,
+   "auto_release_at": "2026-12-10T17:49:01.781Z"
+  }
+ ],
+ "note": "identity registered + buyer wallet bound + first free task claimed and delivered. PAID candidates still require operator dispatch (1 USDC refundable bond).",
+ "at": "2026-12-03T17:49:03.076Z"
+}
