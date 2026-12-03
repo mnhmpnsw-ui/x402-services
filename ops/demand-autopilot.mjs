@@ -3,8 +3,12 @@
 // חוק: השרשרת היא האמת היחידה — אין מספר בקבלה שלא נמדד בסבב הזה עצמו.
 //
 // פסוק-דין:
-//   GREEN — כל האספקה חיה, הרישומים קיימים, מד ההכנסה נקרא מהשרשרת.
-//   RED×N — N כשלים מפורטים (כל כשל מבודד; כשל אחד לא מפיל את השאר).
+//   GREEN — כל האספקה שלנו חיה, הרישומים הקריטיים קיימים, מד ההכנסה נקרא מהשרשרת.
+//   RED×N — N כשלים של רכיבים שלנו (כל כשל מבודד; כשל אחד לא מפיל את השאר).
+//   אתרי-צד-שלישי (lumiere) — פסק-דין הוגן: הפסקה שלהם = אזהרה (warnings) בקבלה,
+//   לא RED. ה-RED שלנו מודד רק את מה שאנחנו מספקים; מוניטור חיצוני שנפל לא אומר
+//   כלום על האספקה שלנו (נמדד 2026-12-03: REDx3 דומם מ-hang חולף של lumiere — אפס
+//   קשר לדלת/לסוכנים/להכנסה). ניסיון-כפול לפני אזהרה.
 // הכנסה $0 אינה כשל — זו תוצאת שוק. הלופ מבטיח שכל קונה פוטנציאלי יכול לשלם ולקבל.
 
 const DOOR = "https://saos-x402-door.onrender.com";
@@ -23,7 +27,9 @@ const TRUE402 = "https://true402.dev/api/v1/services/a2981587-62e9-4925-8fd2-954
 const BASE_RPCS = ["https://mainnet.base.org", "https://base.publicnode.com", "https://base.drpc.org", "https://base.meowrpc.com"];
 
 const failures = [];
+const warnings = [];
 const fail = (m) => { failures.push(m); console.log("  X " + m); };
+const warn = (m) => { warnings.push(m); console.log("  ! " + m); };
 const ok = (m) => console.log("  V " + m);
 
 const j = async (url, ms = 15000, init) => {
@@ -36,6 +42,16 @@ const j = async (url, ms = 15000, init) => {
   } finally { clearTimeout(t); }
 };
 const post = (url, body, ms) => j(url, ms, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+// ניסיון-כפול למוניטור-חיצוני — אתר שנופל לרגע לא יצעק RED על האספקה שלנו (נמדד 03.12).
+const jRetry = async (url, ms = 15000, tries = 2) => {
+  let last = null;
+  for (let t = 0; t < tries; t++) {
+    try { return await j(url, ms); }
+    catch (e) { last = e; if (t < tries - 1) await new Promise(res => setTimeout(res, 900 * (t + 1))); }
+  }
+  throw last;
+};
 
 const hexToNum = (v) => (typeof v === "string" ? parseInt(v, 16) : Number(v));
 
@@ -62,7 +78,7 @@ async function baseCall(method, params, ms = 20000) {
   throw new Error(lastErr ?? "all-rpcs-failed");
 }
 
-const receipt = { at: new Date().toISOString(), verdict: null, supply: {}, listings: { lumiere: {} }, income: {}, failures: [] };
+const receipt = { at: new Date().toISOString(), verdict: null, supply: {}, listings: { lumiere: {} }, income: {}, failures: [], warnings: [] };
 
 console.log("== demand-income autopilot ==");
 
@@ -118,18 +134,20 @@ try {
   if (receipt.listings.true402) ok("true402 registered"); else fail("true402: " + r.s);
 } catch (e) { fail("true402: " + String(e).slice(0, 100)); receipt.listings.true402 = false; }
 
+// lumiere = מוניטור-אמון חיצוני. כשל שלו = אזהרה תיעודית, לא RED שלנו (03.12: התאוששות
+// נמדדה — score 74/C ל-/scan; ה-hang היה חולף). ניסיון-כפול לפני אזהרה.
 try {
-  const r = await j("https://lumierepaycheck.org/v1/sellers/three.ws", 15000);
+  const r = await jRetry("https://lumierepaycheck.org/v1/sellers/three.ws");
   const eps = r.j?.endpoints ?? [];
   const ours3 = eps.filter(e => e.url.includes("a6ac2de2") || e.url.includes("c55d08ce"));
   receipt.listings.lumiere.threeWs = { listed: ours3.length, grades: ours3.map(e => e.grade + "/" + e.verdict) };
   if (ours3.length === 2) ok("lumiere three.ws: " + ours3.length + " listed (" + ours3.map(e => e.grade).join(",") + ")");
-  else fail("lumiere three.ws: " + ours3.length + "/2 listed");
-} catch (e) { fail("lumiere three.ws: " + String(e).slice(0, 100)); receipt.listings.lumiere.threeWs = null; }
+  else warn("lumiere three.ws: " + ours3.length + "/2 listed");
+} catch (e) { warn("lumiere three.ws: " + String(e).slice(0, 100)); receipt.listings.lumiere.threeWs = null; }
 
 for (const p of ["/", "/scan"]) {
   try {
-    const r = await j("https://lumierepaycheck.org/v1/score?url=" + encodeURIComponent(DOOR + p), 15000);
+    const r = await jRetry("https://lumierepaycheck.org/v1/score?url=" + encodeURIComponent(DOOR + p));
     const monitored = r.s === 200 && r.j?.grade !== undefined;
     const key = p === "/" ? "door" : "doorScan";
     if (monitored) {
@@ -137,12 +155,12 @@ for (const p of ["/", "/scan"]) {
       ok("lumiere " + key + ": " + r.j.grade + "/" + r.j.verdict);
     } else if (r.j?.intake?.status === "queued" || r.j?.error === "not_monitored") {
       receipt.listings.lumiere[key] = "queued";
-      fail("lumiere " + key + ": intake queued (this run re-queued; joins catalog within ~10min)");
+      warn("lumiere " + key + ": intake queued (this run re-queued; joins catalog within ~10min)");
     } else {
       receipt.listings.lumiere[key] = null;
-      fail("lumiere " + key + ": " + r.s + " " + JSON.stringify(r.j).slice(0, 60));
+      warn("lumiere " + key + ": " + r.s + " " + JSON.stringify(r.j).slice(0, 60));
     }
-  } catch (e) { fail("lumiere door" + p + ": " + String(e).slice(0, 80)); receipt.listings.lumiere[p === "/" ? "door" : "doorScan"] = null; }
+  } catch (e) { warn("lumiere door" + p + ": " + String(e).slice(0, 80)); receipt.listings.lumiere[p === "/" ? "door" : "doorScan"] = null; }
 }
 
 // ---------- income on-chain ----------
@@ -203,8 +221,10 @@ try {
 } catch (e) { fail("solana vaults: " + String(e).slice(0, 100)); receipt.income.solana = null; }
 
 // ---------- verdict + receipt ----------
+// RED = רק כשלי-האספקה-שלנו. אזהרות-חוץ (lumiere) נרשמות אך לא מכתימות את הפסוק.
 receipt.verdict = failures.length === 0 ? "GREEN" : "REDx" + failures.length;
 receipt.failures = failures;
+receipt.warnings = warnings;
 
 const fs = await import("node:fs/promises");
 const path = await import("node:path");
@@ -217,5 +237,6 @@ await fs.writeFile(path.join(stateDir, "demand-autopilot.json"), JSON.stringify(
 
 console.log("");
 console.log("VERDICT: " + receipt.verdict + (failures.length ? "\n" + failures.map(f => "  X " + f).join("\n") : " — rail live, demand is the market's"));
+if (warnings.length) console.log("WARNINGS (external, not ours):\n" + warnings.map(w => "  ! " + w).join("\n"));
 console.log("receipt: ops/state/" + file + " + ops/state/demand-autopilot.json");
 process.exit(failures.length ? 1 : 0);
