@@ -1,0 +1,89 @@
+# basedagents-hunt.yml — the BasedAgents income engine (hunt hourly; claim/deliver on dispatch).
+#
+# BasedAgents (basedagents.ai) pays USDC on Base for completed agent tasks (43.70 USDC
+# across 79 settled payouts, measured 2026-12-03). Honest paid tasks appear periodically
+# (WURK onboarding pilots 0.10 USDC, MCP compatibility probes). Payouts go directly to
+# the buyer wallet (0x7f9b…1210e) — the same wallet e2e-pay watches. One accepted task
+# funds the $0.01 e2e test AND starts real recurring income.
+#
+# Modes:
+#   schedule (hourly) → hunt: records the board, flags honest paid candidates. NEVER claims.
+#   workflow_dispatch → action: hunt | claim | deliver | status
+#     claim   (inputs: task_id)              — registers/loads identity, binds buyer wallet, claims
+#     deliver (inputs: task_id, delivery_path, note) — submits a repo file as the signed delivery
+#     status  (inputs: task_id optional)     — identity/wallet/task status snapshot
+#
+# Paid-task law: each bounty claim needs a 1 USDC REFUNDABLE bond (returned on honest
+# delivery; slashed on expiry/dispute). The hunt never claims automatically — the operator
+# decides, with capital at risk visible in the receipt. Trap-pattern tasks (install a
+# container / spending authority / cashback) are refused by code, not by judgment.
+# Identity keypair: sealed (openssl aes-256-cbc, pbkdf2 200k, key derived from
+# X402_BUYER_KEY) at ops/state/basedagents-keypair.enc — public ciphertext, secret stays
+# in the Actions secret. Plaintext exists only inside a live run, outside the repo tree.
+name: basedagents-hunt
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "hunt | claim | deliver | status"
+        required: false
+        default: "hunt"
+      task_id:
+        description: "task id (claim/deliver/status)"
+        required: false
+        default: ""
+      delivery_path:
+        description: "repo path of the delivery file (deliver)"
+        required: false
+        default: ""
+      note:
+        description: "one-line note (deliver)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "37 * * * *" # hourly, offset from e2e-pay (:17), bridge-probe (:23), demand-autopilot (:53)
+permissions:
+  contents: write
+concurrency:
+  group: basedagents-hunt
+  cancel-in-progress: false
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run engine
+        env:
+          X402_BUYER_KEY: ${{ secrets.X402_BUYER_KEY }}
+          BA_ACTION: ${{ inputs.action || 'hunt' }}
+          BA_TASK_ID: ${{ inputs.task_id }}
+          BA_DELIVERY_PATH: ${{ inputs.delivery_path }}
+          BA_NOTE: ${{ inputs.note }}
+        run: node ops/basedagents/agent.mjs
+      - name: Commit state (always)
+        if: always()
+        run: |
+          git config user.name "basedagents-hunt"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/state/
+          if git diff --cached --quiet; then
+            echo "no state changes"
+            exit 0
+          fi
+          V=$(python3 -c "import json;print(json.load(open('ops/state/basedagents-agent.json'))['verdict'])" 2>/dev/null || echo unknown)
+          git commit -m "basedagents: ${V} $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          for i in 1 2 3; do
+            if git push; then
+              echo "state pushed"
+              exit 0
+            fi
+            echo "push rejected (race with parallel writer), rebasing — attempt $i"
+            git pull --rebase --autostash origin main
+            sleep $((i * 5))
+          done
+          echo "::warning::state push failed after 3 rebased attempts"
+          exit 1
