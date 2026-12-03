@@ -1,0 +1,15 @@
+{
+ "at": "2026-12-03T12:32:43.563Z",
+ "payer": "0xDC643aCda53692DfEf9A123E15F757e90672Db6b",
+ "http": 402,
+ "door": "http://localhost:3011",
+ "network": "base-sepolia",
+ "usd": 0.01,
+ "product": "package-safety-scan lite (npm:left-pad)",
+ "body": {
+  "error": "payment verify failed",
+  "reason": "invalid_exact_evm_signature",
+  "charged": false
+ },
+ "verifiedOnChain": false
+}
