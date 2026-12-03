@@ -1,6 +1,6 @@
 {
- "at": "2026-12-03T09:27:17.530Z",
- "verdict": "GREEN",
+ "at": "2026-12-03T15:10:32.472Z",
+ "verdict": "REDx3",
  "supply": {
   "doorHealth": true,
   "doorChallenges": true,
@@ -11,15 +11,9 @@
  },
  "listings": {
   "lumiere": {
-   "threeWs": {
-    "listed": 2,
-    "grades": [
-     "C/caution",
-     "C/caution"
-    ]
-   },
-   "door": "C/caution",
-   "doorScan": "C/caution"
+   "threeWs": null,
+   "door": null,
+   "doorScan": null
   },
   "the402": {
    "total": 4,
@@ -41,5 +35,9 @@
    "v2Usdc": 0
   }
  },
- "failures": []
+ "failures": [
+  "lumiere three.ws: AbortError: This operation was aborted",
+  "lumiere door/: AbortError: This operation was aborted",
+  "lumiere doorScan: 502 null"
+ ]
 }
