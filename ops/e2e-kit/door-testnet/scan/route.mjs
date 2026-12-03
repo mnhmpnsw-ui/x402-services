@@ -27,7 +27,7 @@ export function makeScanRoute({ fetchFn = globalThis.fetch, payTo, host, rpc = '
   const requirements = (tier) => ({
     x402Version: 1, scheme: 'exact', network: 'base-sepolia', maxAmountRequired: atomic(TIERS[tier].usd), resource,
     description: `Package safety check (${tier}): ${TIERS[tier].label}`, mimeType: 'application/json', payTo,
-    maxTimeoutSeconds: 120, asset: USDC_BASE, extra: { name: 'USD Coin', version: '2' },
+    maxTimeoutSeconds: 120, asset: USDC_BASE, extra: { name: 'USDC', version: '2' },
     outputSchema: { input: { type: 'http', method: 'POST', bodyType: 'json', bodyFields: {
       ecosystem: { type: 'string', enum: ['npm', 'pypi'], required: true }, name: { type: 'string', required: true },
       version: { type: 'string', required: false }, tier: { type: 'string', enum: ['lite', 'deep'], required: false } } },

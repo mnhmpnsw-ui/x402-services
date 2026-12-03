@@ -22,7 +22,7 @@ USDC_T=0x036CbD53842c5426634e7929541eC2318f3dCF7e
 bal() { # $1=rpc $2=token $3=addr -> USDC units (decimal)
   local H
   H=$(curl -s -m 12 -X POST "$1" -H 'content-type: application/json' \
-      -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"$2\",\"data\":\"0x70a08231${3:2}\"},\"latest\"]}" \
+      -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"$2\",\"data\":\"0x70a08231$(printf '%64s' "${3:2}" | tr ' ' 0)\"},\"latest\"]}" \
       | grep -o '"result":"0x[0-9a-fA-F]*"' | sed 's/.*"0x//;s/"$//')
   [ -n "$H" ] && echo $(( 16#$H )) || echo 0
 }
