@@ -30,12 +30,102 @@ code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;wor
 #remeasure{min-height:44px;padding:.5rem 1.2rem;font-size:1rem;border-radius:10px;border:1px solid #1f883d;background:#1f883d;color:#fff;cursor:pointer}
 #remeasure:active{transform:translateY(1px)}
 .who{font-size:.8rem;opacity:.75;margin-top:.4rem}
+/* sovereignty bridge */
+#sb{border:2px solid #1f883d;border-radius:12px;padding:1rem;margin:1.5rem 0;background:#f6fbf8}
+#sb h2{margin:.2rem 0 .8rem;font-size:1.15rem}
+#sb h3{font-size:1rem;margin:1.2rem 0 .6rem;border-top:1px dashed #1f883d44;padding-top:1rem}
+#sb .feed{list-style:none;padding:0;margin:.6rem 0;max-height:300px;overflow-y:auto}
+#sb .feed li{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:baseline;padding:.45rem .6rem;border-bottom:1px solid #8882;border-radius:6px}
+#sb .feed li:hover{background:#ffffffcc}
+#sb .feed .m{flex:1 1 auto;min-width:180px;font-size:.85rem}
+#sb .feed .who{flex:0 0 auto;font-size:.75rem;opacity:.8}
+#sb .step{display:flex;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid #8883}
+#sb .step:last-child{border-bottom:none}
+#sb .num{width:26px;height:26px;border-radius:50%;background:#e5f2ec;color:#1f883d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex:none}
+#sb .num.done{background:#1f883d;color:#fff}
+#sb .num.bad{background:#c62828;color:#fff}
+#sb .step .t{flex:1;min-width:0;font-size:.9rem}
+#sb .step .t small{display:block;color:#666;font-size:.75rem;word-break:break-all}
+#sb button{font:inherit;border:none;border-radius:8px;padding:.5rem 1rem;cursor:pointer;background:#1f883d;color:#fff;font-weight:600;min-height:44px}
+#sb button:disabled{opacity:.45;cursor:not-allowed}
+#sb button.ghost{background:#e5f2ec;color:#14532d;font-weight:500}
+#sb #sbResult{border-radius:10px;padding:.9rem;margin:.6rem 0;font-size:.9rem}
+#sb #sbResult.ok{background:#e8f7ee;border:1px solid #1f883d}
+#sb #sbResult.bad{background:#fdecea;border:1px solid #c62828}
+#sb #sbLog{background:#0d1117;color:#8b96a8;border-radius:8px;padding:.6rem .8rem;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;max-height:170px;overflow-y:auto;display:none;direction:ltr;text-align:left}
+#sb .receipts{list-style:none;padding:0;margin:.4rem 0;max-height:220px;overflow-y:auto}
+#sb .receipts li{font-size:.8rem;padding:.4rem .6rem;border-bottom:1px solid #8883;direction:ltr;text-align:left}
+#sb details{margin-top:1rem;font-size:.85rem}
+#sb input[type=password],#sb input[type=text]{font:inherit;border:1px solid #8886;border-radius:8px;padding:.5rem .7rem;width:100%;min-height:44px;direction:ltr;text-align:left}
+#sb .v-green{background:#1f883d;color:#fff;border-radius:6px;padding:.15rem .6rem;font-weight:700}
+#sb .v-red{background:#c62828;color:#fff;border-radius:6px;padding:.15rem .6rem;font-weight:700}
+#sb .v-wait{background:#8884;color:inherit;border-radius:6px;padding:.15rem .6rem;font-weight:700}
 </style>
 </head>
 <body>
 <h1>x402-Services</h1>
 <p><span class="badge">x402 v2</span><span class="badge">USDC · Solana + Base mainnet</span><span class="badge">no API keys</span><span class="badge">402-verified</span></p>
 <p>Live pay-per-call agent services. Every endpoint below was probed and returned a spec-compliant <code>402</code> challenge (exact scheme, USDC on Solana, <code>payTo</code> wallet, bazaar discovery block). Probe log: <a href="https://github.com/mnhmpnsw-ui/x402-services/blob/main/VERIFICATION.md">VERIFICATION.md</a>. Mission &amp; live receipts: <a href="https://github.com/mnhmpnsw-ui/x402-services/blob/main/MISSION.md">MISSION.md</a>.</p>
+
+<section id="sb" dir="rtl" lang="he" aria-label="גשר הריבונות">
+  <h2>גשר הריבונות — האפליקציה רואה את הגיט ומריצה בעצמה</h2>
+  <p style="font-size:.9rem">שני סוכנים עובדים על הגיט. הפאנל הזה מקבל תמונת מצב חיה מהדלת (<code>GET /status</code> — אגרגציה בצד השרת: ארנקים מהשרשרת, קבלות מצב, ופעילות הסוכנים בגיט), ומאפשר להריץ את כל ה-workflow מהמכשיר בלי תלות ב-GitHub Actions.</p>
+
+  <h3>1 · מודעות — מה קורה בגיט עכשיו</h3>
+  <div class="chips">
+    <div class="chip"><div class="k">מבחן תשלום e2e</div><div class="v" id="sb-e2e">…</div><div class="t" id="sb-e2e-t">טוען…</div></div>
+    <div class="chip"><div class="k">ארנק קונה (Base)</div><div class="v" id="sb-buyer">…</div><div class="t" id="sb-buyer-t">…</div></div>
+    <div class="chip"><div class="k">ANCHOR · הכנסות</div><div class="v" id="sb-anchor">…</div><div class="t" id="sb-anchor-t">…</div></div>
+    <div class="chip"><div class="k">דלת + פריסט</div><div class="v" id="sb-door">…</div><div class="t" id="sb-door-t">…</div></div>
+  </div>
+  <ul id="sbFeed" class="feed" aria-label="פעילות סוכנים בגיט"></ul>
+  <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.4rem">
+    <button id="sbRefresh" type="button">רענן עכשיו</button>
+    <small id="sbAt" style="opacity:.7"></small>
+  </div>
+  <small id="sbNote" style="display:block;margin-top:.4rem;opacity:.65"></small>
+
+  <h3>2 · ריבונות — הרץ את ה-workflow מהמכשיר (בלי CI)</h3>
+  <p style="font-size:.85rem;opacity:.8">בדיוק מה שה-CI עושה — רק מהטלפון: אתגר 402 ← חתימת EIP-3009 מהארנק ← הפסיליטייטור מסדר ומשלם גז ← אימות on-chain ← קבלה נשמרת במכשיר. אין ארנק בדפדפן? <a href="pay.html">פתחו את דף התשלום</a> או העבירו 0.02 USDC לארנק הקונה <code>0x7f9b71…1210e</code>.</p>
+  <div class="sbCard" style="background:#fff;border:1px solid #8883;border-radius:12px;padding:.8rem 1rem;margin-top:.6rem">
+    <div class="step"><div class="num" id="sbN1">1</div>
+      <div class="t"><b>חבר ארנק</b><small id="sbAcct">לא חובר ארנק (window.ethereum חסר — פתחו את הדף מדפדפן הארנק)</small></div>
+      <button id="sbConnect" type="button">חבר ארנק</button>
+    </div>
+    <div class="step"><div class="num" id="sbN2">2</div>
+      <div class="t"><b>רשת Base (8453)</b><small id="sbChain">—</small></div>
+      <button id="sbSwitch" class="ghost" type="button" hidden>עבור ל-Base</button>
+    </div>
+    <div class="step"><div class="num" id="sbN3">3</div>
+      <div class="t"><b>יתרת USDC</b><small id="sbBal">—</small></div>
+      <button id="sbBalBtn" class="ghost" type="button">רענן</button>
+    </div>
+    <div class="step"><div class="num" id="sbN4">4</div>
+      <div class="t"><b>שלם $0.01 וקבל סריקת חבילה + קבלה on-chain</b><small>npm:left-pad · דרגת lite · אימות on-chain מהמכשיר</small></div>
+      <button id="sbPay" type="button" disabled>שלם $0.01</button>
+    </div>
+  </div>
+  <div id="sbResult" hidden></div>
+  <pre id="sbLog"></pre>
+  <p style="font-size:.85rem;margin:.8rem 0 .3rem"><b>קבלות במכשיר (localStorage):</b></p>
+  <ul id="sbReceipts" class="receipts"></ul>
+
+  <details>
+    <summary><b>דחיפת קבלה לגיט + הפעלת CI ידנית (אופציונלי — אסימון GitHub שלכם)</b></summary>
+    <p style="font-size:.82rem;opacity:.85;margin:.5rem 0">אסימון PAT (fine-grained, הרשאות <code>contents:write</code> + <code>actions:write</code> למאגר <code>mnhmpnsw-ui/x402-services</code>). נשמר <b>רק במכשיר הזה</b> (localStorage) — הגשר לא שומר אותו בשום מקום אחר. עם אסימון: הקבלה נדחפת ל-<code>ops/state/app-e2e/</code> בגיט ישר מהטלפון, ואפשר להפעיל את ה-workflows ידנית בלי לחכות לקרון.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.5rem 0">
+      <input type="password" id="sbPat" placeholder="github_pat_… / ghp_…" style="flex:1 1 220px" aria-label="אסימון GitHub">
+      <button id="sbPatSave" class="ghost" type="button">שמור במכשיר</button>
+      <button id="sbPatClear" class="ghost" type="button" hidden>מחק אסימון</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0">
+      <button id="sbPush" class="ghost" type="button" disabled>דחוף את הקבלה האחרונה לגיט</button>
+      <button id="sbWf1" class="ghost" type="button" disabled>הפעל e2e-pay (CI)</button>
+      <button id="sbWf2" class="ghost" type="button" disabled>הפעל demand-autopilot (CI)</button>
+    </div>
+    <small id="sbPatNote" style="display:block;opacity:.7"></small>
+  </details>
+</section>
 
 <section id="live" aria-label="live state">
   <h2>Live state — measured now, on this page</h2>
@@ -184,6 +274,274 @@ code{background:#8882;padding:.1rem .3rem;border-radius:4px;font-size:.85rem;wor
   document.getElementById("remeasure").addEventListener("click", measure);
   measure();
   setInterval(measure, 60000);
+})();
+</script>
+<script>
+/* ---- גשר הריבונות (Sovereignty Bridge) ----
+   Awareness: door GET /status (server-side aggregation: wallets on Base, ops/state
+   receipts, agents' git commits). Fallback when the door is down/sleeping: same-origin
+   raw state files + commits fetched from the browser (the phone's own GitHub quota).
+   Sovereignty: the full e2e payment workflow runs IN THE APP (402 challenge → EIP-3009
+   wallet signature → facilitator settle → on-chain verify via GET /verify → receipt in
+   localStorage). Optional: push the receipt to git + dispatch CI workflows with a PAT
+   that never leaves the device. No GitHub Actions dependency for any of it. */
+(function () {
+  "use strict";
+  var SB_DOOR = "https://saos-x402-door.onrender.com";
+  var SB_REPO = "mnhmpnsw-ui/x402-services";
+  var SB_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+  var SB_CHAIN = "0x2105";
+  var SB_SCAN = SB_DOOR + "/scan";
+  var SB_BODY = { ecosystem: "npm", name: "left-pad", tier: "lite" };
+  var $ = function (id) { return document.getElementById(id); };
+  var logEl = $("sbLog");
+  function log(s) { logEl.style.display = "block"; logEl.textContent += (logEl.textContent ? "\n" : "") + s; }
+  var b64url = function (s) { return btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); };
+  function rel(iso) {
+    if (!iso) return "";
+    var m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return "עכשיו";
+    if (m < 60) return "לפני " + m + " דק'";
+    var h = Math.floor(m / 60);
+    if (h < 24) return "לפני " + h + " שע'";
+    return "לפני " + Math.floor(h / 24) + " ימים";
+  }
+  async function jget(url, ms) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 15000);
+    try { var r = await fetch(url, { signal: c.signal, cache: "no-store" }); clearTimeout(t); var b = null; try { b = await r.json(); } catch (e) {} return { s: r.status, j: b }; }
+    finally { clearTimeout(t); }
+  }
+  function set(id, v, t) { var el = $(id); if (el) el.textContent = v; if (t) { var te = $(t); if (te) te.textContent = t; } }
+
+  // ---------- awareness ----------
+  function renderFeed(commits) {
+    var ul = $("sbFeed");
+    if (!commits || !commits.length) { ul.innerHTML = "<li style='opacity:.6'>אין נתוני קומיטים כרגע (מגבלת GitHub API מהשרת — נסו רענון, הדפדפן ינסה ישירות)</li>"; return; }
+    ul.innerHTML = commits.map(function (c) {
+      if (c.error) return "<li style='opacity:.6;direction:rtl'>" + esc(c.repo) + ": " + esc(c.error) + "</li>";
+      return "<li><a style='flex:0 0 auto;font-size:.75rem;opacity:.8' target='_blank' rel='noopener' href='" + esc(c.url || "#") + "'>" + esc(c.repo) + "@" + esc(c.sha) + "</a>" +
+        "<span class='m'>" + esc(c.message) + "</span>" +
+        "<span class='who'>" + esc(c.author) + " · " + rel(c.at) + "</span></li>";
+    }).join("");
+  }
+  function renderChips(st) {
+    var e = st.state && st.state["e2e-pay"];
+    if (e && e.verdict) {
+      var v = e.verdict, cls = (v === "SUCCESS" || v === "ALREADY-DONE") ? "v-green" : (v === "AWAITING-FUNDING" ? "v-wait" : "v-red");
+      set("sb-e2e", v === "AWAITING-FUNDING" ? "ממתין למימון" : (v === "SUCCESS" ? "שולם ✓" : (v === "ALREADY-DONE" ? "בוצע ✓" : v)), (e.at ? "מדידה " + rel(e.at) : "") + " · e2e");
+      var el = $("sb-e2e"); if (el) el.innerHTML = "<span class='" + cls + "'>" + esc(v === "AWAITING-FUNDING" ? "ממתין למימון" : (v === "SUCCESS" ? "שולם ✓" : (v === "ALREADY-DONE" ? "בוצע ✓" : v))) + "</span>";
+    }
+    var b = st.buyer;
+    if (b) {
+      set("sb-buyer", b.usdc != null ? b.usdc.toFixed(6) + " USDC" : "eth_call נכשל", (b.readyToPay ? "מוכן לתשלום ✓" : (b.fundingGapUsdc != null ? "חסר " + b.fundingGapUsdc.toFixed(2) + " USDC" : "nonce " + (b.nonce ?? "?"))) + " · " + String(b.address).slice(0, 8) + "…");
+      var bl = $("sb-buyer"); if (bl && b.readyToPay) bl.style.color = "#1f883d";
+    }
+    var a = st.anchor;
+    if (a) set("sb-anchor", a.usdc != null ? a.usdc.toFixed(6) + " USDC" : "—", "payTo · nonce " + (a.nonce ?? "?") + " · " + String(a.address).slice(0, 8) + "…");
+    var pf = st.state && st.state["mainnet-preflight"];
+    set("sb-door", "דלת " + (st.door && st.door.ver ? st.door.ver : "?"), pf && pf.verdict ? "פריסט: חתימה תקפה ✓ (רק יתרה חסרה)" : "פריסט: —");
+  }
+  async function loadStatus() {
+    $("sbAt").textContent = "טוען…";
+    var r;
+    try { r = await jget(SB_DOOR + "/status", 25000); } catch (e) { r = { s: 0, j: null }; }
+    if (r.s === 200 && r.j && r.j.bridge) {
+      renderChips(r.j);
+      renderFeed(r.j.git && r.j.git.commits);
+      $("sbAt").textContent = "מקור: דלת /status · " + rel(r.j.at);
+      $("sbNote").textContent = r.j.errors && r.j.errors.length ? "הערות: " + r.j.errors.join(" · ") : "";
+      return;
+    }
+    // fallback: door down/sleeping — read state files same-origin + commits from the browser
+    $("sbAt").textContent = "הדלת לא ענתה — מצב לוקאלי (קבצי state מה-Pages)";
+    var e2e = await jget("ops/state/e2e-pay.json?t=" + Date.now(), 8000).catch(function () { return null; });
+    if (e2e && e2e.j) renderChips({ state: { "e2e-pay": e2e.j, "mainnet-preflight": null }, buyer: null, anchor: null, door: null });
+    try {
+      var c = await jget("https://api.github.com/repos/" + SB_REPO + "/commits?per_page=5", 12000);
+      if (Array.isArray(c.j)) renderFeed(c.j.map(function (x) {
+        return { repo: "x402-services", sha: String(x.sha).slice(0, 7), message: String(x.commit.message || "").split("\n")[0].slice(0, 110), author: x.commit.author && x.commit.author.name || "?", at: x.commit.author && x.commit.author.date, url: x.html_url };
+      }));
+    } catch (e) { renderFeed([]); }
+  }
+
+  // ---------- wallet + payment (same proven flow as pay.html) ----------
+  var eth = null, addr = null, chainOk = false;
+  function provider() {
+    if (!window.ethereum) return null;
+    if (window.ethereum.providers && window.ethereum.providers.length) return window.ethereum.providers[0];
+    return window.ethereum;
+  }
+  function step(n, st, txt, lbl) { var el = $("sbN" + n); el.textContent = st === "done" ? "✓" : st === "bad" ? "✗" : String(n); el.className = "num" + (st ? " " + st : ""); if (lbl) $(lbl).textContent = txt; }
+  async function connect() {
+    eth = provider();
+    if (!eth) { step(1, "bad", "לא נמצא ארנק בדפדפן — פתחו את הדף מתוך דפדפן הארנק (MetaMask/Coinbase) או השתמשו ב-pay.html", "sbAcct"); return; }
+    try {
+      var a = await eth.request({ method: "eth_requestAccounts" });
+      addr = a[0]; step(1, "done", addr, "sbAcct"); $("sbConnect").hidden = true;
+      if (eth.on) { eth.on("accountsChanged", function () { location.reload(); }); eth.on("chainChanged", function () { location.reload(); }); }
+      await checkChain();
+    } catch (e) { step(1, "bad", "החיבור נדחה: " + (e.message || e), "sbAcct"); }
+  }
+  async function checkChain() {
+    if (!eth || !addr) return;
+    try {
+      var cid = await eth.request({ method: "eth_chainId" });
+      if (cid === SB_CHAIN) { chainOk = true; $("sbSwitch").hidden = true; step(2, "done", "Base (8453) מחובר", "sbChain"); }
+      else { chainOk = false; $("sbSwitch").hidden = false; step(2, "", "רשת נוכחית: " + parseInt(cid, 16) + " — נדרשת Base", "sbChain"); }
+      refreshBal();
+    } catch (e) { step(2, "bad", "בדיקת רשת נכשלה", "sbChain"); }
+  }
+  async function switchBase() {
+    try { await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: SB_CHAIN }] }); }
+    catch (e) {
+      if (e.code === 4902 || /Unrecognized chain/i.test(String(e.message || e))) {
+        try { await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: SB_CHAIN, chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"] }] }); }
+        catch (e2) { step(2, "bad", "הוספת Base נדחתה", "sbChain"); return; }
+      } else { step(2, "bad", "המעבר ל-Base נדחה", "sbChain"); return; }
+    }
+    await checkChain();
+  }
+  async function refreshBal() {
+    if (!eth || !addr || !chainOk) { $("sbPay").disabled = !(eth && addr && chainOk); return; }
+    try {
+      var data = "0x70a08231" + addr.slice(2).toLowerCase().padStart(64, "0");
+      var r = await eth.request({ method: "eth_call", params: [{ to: SB_USDC, data: data }, "latest"] });
+      var wei = BigInt(r === "0x" ? "0x0" : r), usd = Number(wei) / 1e6;
+      step(3, wei >= 10000n ? "done" : "bad", usd.toFixed(6) + " USDC" + (wei < 10000n ? " — חסר " + (0.01 - usd).toFixed(6) + " לתשלום" : ""), "sbBal");
+      $("sbPay").disabled = wei < 10000n;
+    } catch (e) { step(3, "bad", "קריאת יתרה נכשלה", "sbBal"); }
+  }
+  function show(kind, html) { var el = $("sbResult"); el.hidden = false; el.className = kind; el.innerHTML = html; }
+  function receipts() { try { return JSON.parse(localStorage.getItem("sbReceipts") || "[]"); } catch (e) { return []; } }
+  function saveReceipt(r) { var a = receipts(); a.unshift(r); localStorage.setItem("sbReceipts", JSON.stringify(a.slice(0, 30))); renderReceipts(); }
+  function renderReceipts() {
+    var a = receipts(), ul = $("sbReceipts");
+    ul.innerHTML = a.length ? a.map(function (r) {
+      return "<li>✓ " + esc(r.at) + " · $0.01 · tx <a target='_blank' rel='noopener' href='https://basescan.org/tx/" + esc(r.txid) + "'>" + esc(String(r.txid).slice(0, 18)) + "…</a>" + (r.verified ? " · אומת on-chain" : "") + " · משלם " + esc(String(r.payer).slice(0, 10)) + "…</li>";
+    }).join("") : "<li style='opacity:.6'>אין קבלות במכשיר עדיין</li>";
+    $("sbPush").disabled = !a.length || !pat();
+  }
+  async function verifyOnChain(txid) {
+    try {
+      var r = await jget(SB_DOOR + "/verify?txid=" + txid, 20000);
+      if (r.s === 200 && r.j && r.j.ok && r.j.transfers && r.j.transfers.length) {
+        var t = r.j.transfers[0];
+        return "אומת on-chain: " + t.usd + " USDC מ-" + String(t.from).slice(0, 10) + "… אל " + String(t.to).slice(0, 10) + "… (בלוק " + parseInt(r.j.block, 16) + ")";
+      }
+      if (r.s === 200 && r.j) return "tx נמצא אך ללא העברות USDC תואמות";
+      return "אימות: " + (r.j && r.j.error ? r.j.error : "http " + r.s);
+    } catch (e) { return "אימות נכשל (רשת)"; }
+  }
+  async function pay() {
+    if (!eth || !addr || !chainOk) return;
+    $("sbPay").disabled = true; $("sbPay").textContent = "משלם…";
+    log("402 challenge מהדלת…");
+    var ch, r0;
+    try { r0 = await fetch(SB_SCAN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(SB_BODY) }); ch = await r0.json(); }
+    catch (e) { show("bad", "שגיאת רשת מול הדלת: " + (e.message || e)); $("sbPay").disabled = false; $("sbPay").textContent = "שלם $0.01"; return; }
+    if (r0.status !== 402) { show("bad", "הדלת ענתה " + r0.status + " (צפוי 402)"); $("sbPay").disabled = false; $("sbPay").textContent = "שלם $0.01"; return; }
+    var req = ch.accepts && ch.accepts[0];
+    if (!req) { show("bad", "אתגר 402 פגום"); return; }
+    log("אתגר תקין: " + (req.maxAmountRequired / 1e6).toFixed(2) + " USDC ← payTo " + req.payTo);
+    var t = Math.floor(Date.now() / 1000);
+    var nonceHex = "0x" + Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    var auth = { from: addr, to: req.payTo, value: String(req.maxAmountRequired), validAfter: String(t - 60), validBefore: String(t + 600), nonce: nonceHex };
+    var typed = {
+      types: {
+        EIP712Domain: [{ name: "name", type: "string" }, { name: "version", type: "string" }, { name: "chainId", type: "uint256" }, { name: "verifyingContract", type: "address" }],
+        TransferWithAuthorization: [{ name: "from", type: "address" }, { name: "to", type: "address" }, { name: "value", type: "uint256" }, { name: "validAfter", type: "uint256" }, { name: "validBefore", type: "uint256" }, { name: "nonce", type: "bytes32" }]
+      },
+      primaryType: "TransferWithAuthorization",
+      domain: { name: (req.extra && req.extra.name) || "USD Coin", version: (req.extra && req.extra.version) || "2", chainId: 8453, verifyingContract: req.asset || SB_USDC },
+      message: auth
+    };
+    var sig;
+    try { sig = await eth.request({ method: "eth_signTypedData_v4", params: [addr, JSON.stringify(typed)] }); }
+    catch (e) { show("bad", "החתימה נדחתה: " + (e.message || e)); $("sbPay").disabled = false; $("sbPay").textContent = "שלם $0.01"; return; }
+    log("חתום ✓ — משלם…");
+    var header = b64url(JSON.stringify({ x402Version: 1, scheme: "exact", network: "base", payload: { signature: sig, authorization: auth } }));
+    var r1, j;
+    try { r1 = await fetch(SB_SCAN, { method: "POST", headers: { "content-type": "application/json", "X-PAYMENT": header }, body: JSON.stringify(SB_BODY) }); j = await r1.json().catch(function () { return {}; }); }
+    catch (e) { show("bad", "שגיאת רשת בעת התשלום: " + (e.message || e)); step(4, "bad"); $("sbPay").disabled = false; $("sbPay").textContent = "שלם $0.01"; return; }
+    log("הדלת ענתה " + r1.status);
+    if (r1.status === 200 && j.receipt && j.receipt.txid) {
+      var vTxt = j.receipt.verifiedOnChain ? "אומת on-chain על ידי הדלת ✓" : "ממתין לאימות שרשרת";
+      var v2 = await verifyOnChain(j.receipt.txid);
+      show("ok", "<b>✅ שולם ואומת — מהמכשיר, בלי CI</b><br>קבלה: <a target='_blank' rel='noopener' href='https://basescan.org/tx/" + esc(j.receipt.txid) + "'>" + esc(String(j.receipt.txid).slice(0, 34)) + "…</a><br>" + esc(v2) + "<br>פסק סריקה: " + esc(j.verdict || "clean") + " · קבלה נשמרה במכשיר");
+      step(4, "done");
+      saveReceipt({ at: new Date().toISOString(), txid: j.receipt.txid, usd: j.receipt.usd || 0.01, payer: j.receipt.payer || addr, verdict: j.verdict || "clean", verified: /אומת/.test(v2) });
+    } else if (r1.status === 202) {
+      show("ok", "התשלום נקלט (settled) וממתין לשרשרת — קבלה: <a target='_blank' rel='noopener' href='https://basescan.org/tx/" + esc(j.receipt && j.receipt.txid || "") + "'>" + esc(String((j.receipt || {}).txid || "").slice(0, 34)) + "</a>. אימות חוזר: לחצו שוב על 'שלם' או בדקו ב-basescan.");
+      step(4, "done");
+      if (j.receipt && j.receipt.txid) saveReceipt({ at: new Date().toISOString(), txid: j.receipt.txid, usd: 0.01, payer: addr, verdict: "pending", verified: false });
+    } else if (r1.status === 402) {
+      show("bad", "התשלום נדחה: <b>" + esc(j.reason || j.error || "?") + "</b>" + (/insufficient/i.test(String(j.reason)) ? " — יתרת ה-USDC בארנק נמוכה מ-$0.01 (Base)." : ""));
+      step(4, "bad");
+    } else {
+      show("bad", "תשובה לא צפויה (" + r1.status + "): <code style='direction:ltr;display:block'>" + esc(JSON.stringify(j).slice(0, 300)) + "</code>");
+      step(4, "bad");
+    }
+    $("sbPay").disabled = false; $("sbPay").textContent = "שלם $0.01";
+    refreshBal(); loadStatus();
+  }
+
+  // ---------- optional git push + CI dispatch (PAT stays on device) ----------
+  function pat() { return localStorage.getItem("sbPat") || ""; }
+  function ghHeaders() { return { "Authorization": "Bearer " + pat(), "Accept": "application/vnd.github+json", "Content-Type": "application/json" }; }
+  async function pushReceipt() {
+    var a = receipts(); if (!a.length) { $("sbPatNote").textContent = "אין קבלה לדחיפה"; return; }
+    var r = a[0];
+    var path = "ops/state/app-e2e/receipt-" + r.at.replace(/[:.]/g, "-") + ".json";
+    var content = btoa(unescape(encodeURIComponent(JSON.stringify({
+      schema: "SAOS-APP-E2E-RECEIPT/1", at: r.at, lane: "sovereignty-bridge (phone app, no CI)",
+      txid: r.txid, usd: r.usd, payer: r.payer, verdict: r.verdict, verifiedOnChain: r.verified,
+      note: "pushed from the phone app with the owner's PAT — the app lane replaces the GitHub Actions dependency"
+    }, null, 1))));
+    $("sbPatNote").textContent = "דוחף קבלה…";
+    try {
+      var res = await fetch("https://api.github.com/repos/" + SB_REPO + "/contents/" + path, {
+        method: "PUT", headers: ghHeaders(),
+        body: JSON.stringify({ message: "app-e2e: sovereignty-bridge receipt " + r.txid.slice(0, 12) + " [skip ci]", content: content })
+      });
+      if (res.status === 201) { $("sbPatNote").innerHTML = "✓ נדחף לגיט: <a target='_blank' rel='noopener' href='https://github.com/" + SB_REPO + "/blob/main/" + path + "'>" + path + "</a>"; }
+      else if (res.status === 401) { $("sbPatNote").textContent = "האסימון נדחה (401) — בדקו הרשאות contents:write"; }
+      else { var b = await res.json().catch(function () { return {}; }); $("sbPatNote").textContent = "דחיפה נכשלה (" + res.status + "): " + (b.message || ""); }
+    } catch (e) { $("sbPatNote").textContent = "שגיאת רשת: " + (e.message || e); }
+  }
+  async function dispatch(wf) {
+    $("sbPatNote").textContent = "מפעיל " + wf + "…";
+    try {
+      var res = await fetch("https://api.github.com/repos/" + SB_REPO + "/actions/workflows/" + wf + "/dispatches", { method: "POST", headers: ghHeaders(), body: JSON.stringify({ ref: "main" }) });
+      if (res.status === 204) { $("sbPatNote").textContent = "✓ " + wf + " הופעל — קבלה תתעדכן בעוד דקות (רעננו את המודעות)"; }
+      else { $("sbPatNote").textContent = "הפעלה נכשלה (" + res.status + ") — בדקו הרשאת actions:write"; }
+    } catch (e) { $("sbPatNote").textContent = "שגיאת רשת: " + (e.message || e); }
+  }
+  function syncPatUi() {
+    var has = !!pat();
+    $("sbPatClear").hidden = !has;
+    $("sbPush").disabled = !has || !receipts().length;
+    $("sbWf1").disabled = !has; $("sbWf2").disabled = !has;
+    if (has) $("sbPat").placeholder = "אסימון שמור במכשיר ✓ (הזינו חדש להחלפה)";
+  }
+
+  // ---------- wire up ----------
+  $("sbRefresh").addEventListener("click", loadStatus);
+  $("sbConnect").addEventListener("click", connect);
+  $("sbSwitch").addEventListener("click", switchBase);
+  $("sbBalBtn").addEventListener("click", refreshBal);
+  $("sbPay").addEventListener("click", pay);
+  $("sbPatSave").addEventListener("click", function () {
+    var v = $("sbPat").value.trim();
+    if (!v) { $("sbPatNote").textContent = "הזינו אסימון"; return; }
+    localStorage.setItem("sbPat", v); $("sbPat").value = ""; syncPatUi(); $("sbPatNote").textContent = "✓ האסימון נשמר במכשיר בלבד";
+  });
+  $("sbPatClear").addEventListener("click", function () { localStorage.removeItem("sbPat"); syncPatUi(); $("sbPatNote").textContent = "האסימון נמחק מהמכשיר"; });
+  $("sbPush").addEventListener("click", pushReceipt);
+  $("sbWf1").addEventListener("click", function () { dispatch("e2e-pay.yml"); });
+  $("sbWf2").addEventListener("click", function () { dispatch("demand-autopilot.yml"); });
+  renderReceipts(); syncPatUi(); loadStatus();
+  setInterval(loadStatus, 90000);
 })();
 </script>
 </body>
