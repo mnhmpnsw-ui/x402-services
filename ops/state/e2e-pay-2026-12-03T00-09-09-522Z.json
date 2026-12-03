@@ -1,0 +1,9 @@
+{
+ "verdict": "AWAITING-FUNDING",
+ "buyer": "0x7f9b71aad68992e0b292908629567fc6b201210e",
+ "usdcUnits": "0",
+ "neededUnits": "10000",
+ "deposit": "send >= 0.02 USDC on Base (chainId 8453) to 0x7f9b71aad68992e0b292908629567fc6b201210e",
+ "note": "fires automatically on the next scheduled round after funding",
+ "at": "2026-12-03T00:09:09.460Z"
+}
