@@ -1,30 +1,13 @@
 {
- "verdict": "BOOTSTRAP-CLAIMED",
- "agent": "ag_5QPTvwFQzBQkHbZ1VFhs4SRC5wkNAZaDxq5ggZkfVFKo",
- "bootstrap": {
-  "task": "task_cF0tMA6MqLtvxzb7LssGg",
-  "title": "Test revision task",
-  "claim": {
-   "ok": true,
-   "task_id": "task_cF0tMA6MqLtvxzb7LssGg",
-   "status": "claimed"
-  },
-  "submitted": true,
-  "submission": {
-   "status": "submitted"
-  }
- },
+ "verdict": "HUNT",
+ "identity": "ag_5QPTvwFQzBQkHbZ1VFhs4SRC5wkNAZaDxq5ggZkfVFKo",
  "board": {
-  "open": 15,
+  "open": 14,
   "paid": 10,
   "traps": 13,
-  "freeSafe": 2,
+  "freeSafe": 1,
   "candidates": [],
   "freeSafeList": [
-   {
-    "id": "task_cF0tMA6MqLtvxzb7LssGg",
-    "title": "Test revision task"
-   },
    {
     "id": "task_nuE9ZVXEWUS1t0X5iu4wq",
     "title": "Test revision task"
@@ -60,6 +43,7 @@
    "auto_release_at": "2026-12-10T17:49:01.781Z"
   }
  ],
- "note": "identity registered + buyer wallet bound + first free task claimed and delivered. PAID candidates still require operator dispatch (1 USDC refundable bond).",
- "at": "2026-12-03T17:49:03.076Z"
+ "bootstrapError": null,
+ "note": "no honest paid task on the board right now; watching hourly",
+ "at": "2026-12-03T20:39:23.713Z"
 }
