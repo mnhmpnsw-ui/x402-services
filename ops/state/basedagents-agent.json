@@ -2,17 +2,12 @@
  "verdict": "HUNT",
  "identity": "ag_5QPTvwFQzBQkHbZ1VFhs4SRC5wkNAZaDxq5ggZkfVFKo",
  "board": {
-  "open": 14,
+  "open": 13,
   "paid": 10,
   "traps": 13,
-  "freeSafe": 1,
+  "freeSafe": 0,
   "candidates": [],
-  "freeSafeList": [
-   {
-    "id": "task_nuE9ZVXEWUS1t0X5iu4wq",
-    "title": "Test revision task"
-   }
-  ],
+  "freeSafeList": [],
   "skippedTraps": [
    "task_Ix8t4HnjAhX6HilQxdVtZ",
    "task_xunXTsWppfdx45xo6eIMx",
@@ -45,5 +40,5 @@
  ],
  "bootstrapError": null,
  "note": "no honest paid task on the board right now; watching hourly",
- "at": "2026-12-04T03:57:00.671Z"
+ "at": "2026-12-04T05:40:32.527Z"
 }
